@@ -51,7 +51,7 @@ assert_file "dry-run leaves the file alone" "let y = x + 1" "$TMP/demo.mbt"
 
 # 3. --write applies and reports the count
 out=$(moon run cmd/errata -- fix "$TMP/fix.tsv" --write 2>&1)
-check "write reports applied" "1 applied, 0 refused" "$out"
+check "write reports applied" "1 applied, 0 refused, 0 failed" "$out"
 assert_file "write changes the file" "let y = y + 1" "$TMP/demo.mbt"
 
 # 4. a second run is a no-op
