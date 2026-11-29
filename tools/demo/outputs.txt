@@ -1,4 +1,4 @@
-error: Expr Type Mismatch
+error[4014]: Expr Type Mismatch
   ╭─[ input.mbt:1:9 ]
   │
 1 │ let y = x + 1
@@ -12,6 +12,6 @@ error: Expr Type Mismatch
 +let y = y + 1
  
 
-1 applied, 0 refused
+1 applied, 0 refused, 0 failed
 %%%
-Total tests: 22, passed: 22, failed: 0.
+Total tests: 51, passed: 51, failed: 0.
