@@ -6,7 +6,15 @@ fn usage() -> String {
 ///|
 fn read_text(path : String) -> String? {
   let bytes = @fs.read_file_to_bytes(path) catch { _ => return None }
-  Some(@utf8.decode_lossy(bytes))
+  let text = @utf8.decode_lossy(bytes)
+  // A file that is not valid UTF-8 is refused here. Lossy decoding replaces the
+  // offending bytes with U+FFFD, and the write-back would make that replacement
+  // permanent, silently corrupting the parts of the file the fixes never touch.
+  // Re-encoding is byte-identical only when the input was valid.
+  if @utf8.encode(text).length() != bytes.length() {
+    return None
+  }
+  Some(text)
 }
 
 ///|
@@ -48,6 +56,30 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
   if plans.length() == 0 {
     println("no fixes in " + manifest_path)
     return
+  }
+  // A write run is a transaction: every file must be readable and every fix set
+  // must pass before a single byte is written, so a refused set leaves the whole
+  // run untouched instead of landing whichever files happened to come first.
+  if write {
+    for i = 0; i < plans.length(); i = i + 1 {
+      let plan = plans[i]
+      let source = match read_text(plan.path) {
+        Some(v) => v
+        None => {
+          println("cannot read " + plan.path + " (missing or not UTF-8)")
+          println("0 applied, 0 refused")
+          return
+        }
+      }
+      match @fix.apply(source, plan.fixes) {
+        Refused(reason) => {
+          println("refused " + plan.path + ": " + @fix.describe(reason))
+          println("0 applied, 1 refused")
+          return
+        }
+        Applied(_) => ()
+      }
+    }
   }
   let mut applied = 0
   let mut refused = 0

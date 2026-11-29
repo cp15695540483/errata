@@ -2,6 +2,26 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## 0.4.3
+
+### Fixed
+
+- A file that is not valid UTF-8 is now refused instead of being read lossily.
+  Lossy decoding replaces the offending bytes with U+FFFD, and the write-back
+  made that replacement permanent, silently corrupting the parts of a file the
+  fixes never touched. Reproduced with a file ending in two GBK bytes: before,
+  `d6 d0` became `ef bf bd ef bf bd`; now the run stops with
+  `cannot read <path> (missing or not UTF-8)` and leaves the file byte-identical.
+- A `--write` run is now a transaction. Every file is read and every fix set is
+  checked before a single byte is written, so a refused set leaves the whole run
+  untouched. Before, the files that came first in the manifest were already
+  rewritten when a later file was refused.
+
+### Added
+
+- Five smoke-test assertions covering both: a non-UTF-8 file is refused and its
+  bytes do not change, and a refused transaction leaves the earlier files alone.
+
 ## 0.4.2
 
 ### Added

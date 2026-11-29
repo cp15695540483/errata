@@ -102,6 +102,28 @@ else
   printf "FAIL %s\n" "a refused set must still exit 0"
 fi
 
+# 11. a file that is not valid UTF-8 is refused, and its bytes are left alone
+printf 'abc\xd6\xd0\n' > "$TMP/u.mbt"
+printf "%s\t1\t1\tZ\n" "$TMP/u.mbt" > "$TMP/u.tsv"
+out=$(moon run cmd/errata -- fix "$TMP/u.tsv" --write 2>&1)
+check "non-UTF-8 refused" "not UTF-8" "$out"
+hex=$(od -An -tx1 "$TMP/u.mbt" | tr -d " \n")
+if [ "$hex" = "616263d6d00a" ]; then
+  pass=$((pass + 1))
+else
+  fail=$((fail + 1))
+  printf "FAIL %s\n  want: 616263d6d00a\n  got:  %s\n" "non-UTF-8 bytes must not change" "$hex"
+fi
+
+# 12. a refused file in a write run leaves every file alone
+printf "aaa\n" > "$TMP/w1.mbt"
+printf "bbb\n" > "$TMP/w2.mbt"
+printf "%s\t0\t1\tX\n%s\t99\t1\tZ\n" "$TMP/w1.mbt" "$TMP/w2.mbt" > "$TMP/w.tsv"
+out=$(moon run cmd/errata -- fix "$TMP/w.tsv" --write 2>&1)
+check "transaction reports the failing file" "outside the file" "$out"
+assert_file "transaction leaves the first file alone" "aaa" "$TMP/w1.mbt"
+assert_file "transaction leaves the second file alone" "bbb" "$TMP/w2.mbt"
+
 rm -rf "$TMP"
 printf "\n%d passed, %d failed\n" "$pass" "$fail"
 [ "$fail" -eq 0 ]
