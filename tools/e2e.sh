@@ -124,6 +124,14 @@ check "transaction reports the failing file" "outside the file" "$out"
 assert_file "transaction leaves the first file alone" "aaa" "$TMP/w1.mbt"
 assert_file "transaction leaves the second file alone" "bbb" "$TMP/w2.mbt"
 
+# 13. a write failure is counted separately from a refusal
+printf "abc\n" > "$TMP/ro.mbt"
+chmod 444 "$TMP/ro.mbt" 2>/dev/null
+printf "%s\t1\t1\tQ\n" "$TMP/ro.mbt" > "$TMP/ro.tsv"
+out=$(moon run cmd/errata -- fix "$TMP/ro.tsv" --write 2>&1)
+check "write failure is counted" "1 failed" "$out"
+chmod 644 "$TMP/ro.mbt" 2>/dev/null
+
 rm -rf "$TMP"
 printf "\n%d passed, %d failed\n" "$pass" "$fail"
 [ "$fail" -eq 0 ]

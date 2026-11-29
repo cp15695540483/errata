@@ -67,14 +67,14 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
         Some(v) => v
         None => {
           println("cannot read " + plan.path + " (missing or not UTF-8)")
-          println("0 applied, 0 refused")
+          println("0 applied, 0 refused, 0 failed")
           return
         }
       }
       match @fix.apply(source, plan.fixes) {
         Refused(reason) => {
           println("refused " + plan.path + ": " + @fix.describe(reason))
-          println("0 applied, 1 refused")
+          println("0 applied, 1 refused, 0 failed")
           return
         }
         Applied(_) => ()
@@ -83,6 +83,7 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
   }
   let mut applied = 0
   let mut refused = 0
+  let mut failed = 0
   for i = 0; i < plans.length(); i = i + 1 {
     let plan = plans[i]
     let source = match read_text(plan.path) {
@@ -102,6 +103,7 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
             applied = applied + 1
             println("fixed " + plan.path)
           } else {
+            failed = failed + 1
             println("cannot write " + plan.path)
           }
         } else {
@@ -116,7 +118,13 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
     }
   }
   println(
-    "" + applied.to_string() + " applied, " + refused.to_string() + " refused",
+    "" +
+    applied.to_string() +
+    " applied, " +
+    refused.to_string() +
+    " refused, " +
+    failed.to_string() +
+    " failed",
   )
 }
 

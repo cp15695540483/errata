@@ -43,6 +43,24 @@ snippet layout in this repository.
 - `apply_all`: one `check` and one `apply` per file, so the sum over the transaction.
 - `diff`: O(bytes) to strip the common prefix and suffix, then O(changed lines).
 
+These are complexity bounds, not measured durations. `tools/bench.sh` times the
+CLI end to end on a generated input and reports process start and file IO
+included, so the two numbers are not confused with each other.
+
+Measured on a 2026-11-29 run with `moon` 0.1.20261126, warm incremental build,
+`--write` on a single fix:
+
+| Input | Wall time |
+| --- | --- |
+| `moon version` baseline (process start) | 130 ms |
+| 1 line, 11 B | 250 ms |
+| 10 000 lines, 110 KB | 490 ms |
+| 200 000 lines, 2.2 MB | 4 119 ms |
+
+Growth is linear, but the constant is about 0.56 MB/s on the largest case, so
+a multi-megabyte file takes seconds. Source files of the size a fix set is
+normally applied to (kilobytes) are dominated by process start instead.
+
 ## Roadmap
 
 - Fixpoint loop: after applying, re-collect diagnostics and apply again until
