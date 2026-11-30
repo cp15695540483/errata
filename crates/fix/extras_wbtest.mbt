@@ -55,3 +55,21 @@ test "manifest fixes apply to the text" {
   }
   assert_eq(out, "Abc")
 }
+
+///|
+test "a manifest line with no replacement deletes the range" {
+  // `fields` drops a trailing empty field, so this line arrives with three
+  // parts. Treating it as malformed would silently ignore the deletion.
+  let plans = parse_manifest("a.mbt\t1\t2\t")
+  assert_eq(plans.length(), 1)
+  assert_eq(plans[0].fixes.length(), 1)
+  assert_eq(plans[0].fixes[0].replacement, "")
+}
+
+///|
+test "a line unchanged between two edits stays context in the diff" {
+  let d = diff("line1\nline2\nline3\n", "LINE1\nline2\nLINE3\n")
+  assert_eq(d.contains("-line2"), false)
+  assert_eq(d.contains("+line2"), false)
+  assert_eq(d.contains(" line2"), true)
+}

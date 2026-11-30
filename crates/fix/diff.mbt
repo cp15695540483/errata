@@ -65,11 +65,29 @@ pub fn diff(old_text : String, new_text : String) -> String {
   for i = from; i < pre; i = i + 1 {
     out = out + " " + a[i] + "\n"
   }
-  for i = pre; i < old_end; i = i + 1 {
-    out = out + "-" + a[i] + "\n"
-  }
-  for i = pre; i < new_end; i = i + 1 {
-    out = out + "+" + b[i] + "\n"
+  // Walk the middle block on both sides and keep a line as context when the
+  // two sides agree there, so an unchanged line between two edits is not
+  // printed once as a removal and once as an addition.
+  let mut mi = pre
+  let mut mj = pre
+  while mi < old_end || mj < new_end {
+    if mi < old_end && mj < new_end && a[mi] == b[mj] {
+      out = out + " " + a[mi] + "\n"
+      mi = mi + 1
+      mj = mj + 1
+    } else if mi + 1 < old_end && mj < new_end && a[mi + 1] == b[mj] {
+      out = out + "-" + a[mi] + "\n"
+      mi = mi + 1
+    } else if mj + 1 < new_end && mi < old_end && a[mi] == b[mj + 1] {
+      out = out + "+" + b[mj] + "\n"
+      mj = mj + 1
+    } else if mi < old_end {
+      out = out + "-" + a[mi] + "\n"
+      mi = mi + 1
+    } else {
+      out = out + "+" + b[mj] + "\n"
+      mj = mj + 1
+    }
   }
   let tail_stop = if old_end + ctx < a.length() {
     old_end + ctx

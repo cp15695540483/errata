@@ -76,12 +76,20 @@ pub fn parse_manifest(text : String) -> Array[FilePlan] {
     let skip = line == "" || line.has_prefix("#")
     if !skip {
       let parts = fields(line)
-      if parts.length() >= 4 {
+      // `fields` drops a trailing empty field, so `path<TAB>start<TAB>len<TAB>`
+      // arrives as three parts. A missing fourth part means "replace with
+      // nothing", which is how a manifest expresses a deletion.
+      if parts.length() >= 3 {
         match to_int(parts[1]) {
           Some(start) =>
             match to_int(parts[2]) {
               Some(len) => {
-                let fix = make_fix(start, len, parts[3])
+                let replacement = if parts.length() >= 4 {
+                  parts[3]
+                } else {
+                  ""
+                }
+                let fix = make_fix(start, len, replacement)
                 let mut found = -1
                 for k = 0; k < paths.length(); k = k + 1 {
                   if found < 0 && paths[k] == parts[0] {

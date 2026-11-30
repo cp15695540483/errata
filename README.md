@@ -80,7 +80,12 @@ A manifest is one fix per line, tab separated:
 ```
 # path	start	len	replacement
 src/lib.mbt	8	1	y
+src/lib.mbt	20	2	        # empty replacement deletes the range
 ```
+
+Paths are used exactly as written, relative to the working directory, and the
+tool will write wherever a manifest points. Treat a manifest as you would a
+shell script: only run one you trust.
 
 Add `--write` to apply. A file whose text would not change is reported as
 `unchanged`, so a second run is visibly a no-op rather than a second edit. The

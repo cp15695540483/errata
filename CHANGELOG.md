@@ -2,6 +2,27 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## 0.4.4
+
+### Fixed
+
+- A manifest line with an empty replacement is a deletion, and it now takes
+  effect. `fields` drops a trailing empty field, so `path<TAB>start<TAB>len<TAB>`
+  arrived with three parts and the line was silently skipped: a manifest that
+  mixed edits and deletions reported `1 applied, 0 refused` while only half of
+  it ran.
+- `diff` keeps a line as context when the two sides agree on it. The middle
+  block used to be printed as one removal run followed by one addition run, so
+  an unchanged line between two edits appeared as both `-line` and `+line`.
+
+### Changed
+
+- The library no longer exports `Transaction`, which no function accepted or
+  returned; `apply_all` takes `FilePlan`. The CLI preflight calls `verify`, so
+  that function has a product consumer.
+- `SAFETY.md` and `README.md` describe the path the CLI actually takes and the
+  three-number summary (`applied`, `refused`, `failed`).
+
 ## 0.4.3
 
 ### Fixed
