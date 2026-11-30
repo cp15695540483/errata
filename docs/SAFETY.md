@@ -122,16 +122,17 @@ ranges only; it does not know whether two edits make sense together.
 
 ### Mechanism
 
-`apply_all` dry-checks every file first and reports the failing path. The
-caller writes only when it returns `AllApplied`. A refused transaction leaves
-every file untouched.
+The CLI reads every file the manifest names, then calls `verify`, which runs
+`check` on each text and returns the index of the first refusal. Nothing is
+written unless every plan passes. The library also ships `apply_all`, the same
+verdict plus a count of changed files, for callers that want both in one call.
 
 ### User flow
 
-1. The caller reads every file the transaction touches.
-2. `apply_all` dry-checks them all and returns the failing path if any would
-   refuse.
-3. The caller writes only when the result is `AllApplied`.
+1. The CLI reads every file the manifest names.
+2. `verify` dry-checks them all and returns the failing index, if any.
+3. On a failing index the CLI prints the path and the reason and returns
+   without writing; otherwise it applies each plan and writes.
 
 ### Case
 

@@ -1,11 +1,4 @@
 ///|
-/// A planned edit for one file.
-pub(all) struct Transaction {
-  path : String
-  fixes : Array[@error-report.Fix]
-}
-
-///|
 /// The result of trying to land a transaction.
 pub(all) enum TransactionOutcome {
   AllApplied(Int32)

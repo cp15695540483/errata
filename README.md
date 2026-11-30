@@ -83,7 +83,10 @@ src/lib.mbt	8	1	y
 ```
 
 Add `--write` to apply. A file whose text would not change is reported as
-`unchanged`, so a second run is visibly a no-op rather than a second edit.
+`unchanged`, so a second run is visibly a no-op rather than a second edit. The
+closing line counts three outcomes separately, for example
+`1 applied, 0 refused, 0 failed`: `refused` is a fix set that failed the checks,
+while `failed` means the write itself did not land.
 
 ## From the library
 

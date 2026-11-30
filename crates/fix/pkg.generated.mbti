@@ -76,11 +76,6 @@ pub(all) struct Summary {
   fixes : Int32
 }
 
-pub(all) struct Transaction {
-  path : String
-  fixes : Array[@error-report.Fix]
-}
-
 pub(all) enum TransactionOutcome {
   AllApplied(Int32)
   Refused(String, Refusal)

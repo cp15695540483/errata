@@ -61,24 +61,27 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
   // must pass before a single byte is written, so a refused set leaves the whole
   // run untouched instead of landing whichever files happened to come first.
   if write {
+    let texts : Array[String] = []
+    let mut read_failed = false
     for i = 0; i < plans.length(); i = i + 1 {
-      let plan = plans[i]
-      let source = match read_text(plan.path) {
-        Some(v) => v
+      match read_text(plans[i].path) {
+        Some(v) => texts.push(v)
         None => {
-          println("cannot read " + plan.path + " (missing or not UTF-8)")
-          println("0 applied, 0 refused, 0 failed")
-          return
+          println("cannot read " + plans[i].path + " (missing or not UTF-8)")
+          read_failed = true
         }
       }
-      match @fix.apply(source, plan.fixes) {
-        Refused(reason) => {
-          println("refused " + plan.path + ": " + @fix.describe(reason))
-          println("0 applied, 1 refused, 0 failed")
-          return
-        }
-        Applied(_) => ()
-      }
+    }
+    if read_failed {
+      println("0 applied, 0 refused, 0 failed")
+      return
+    }
+    let bad = @fix.verify(plans, texts)
+    if bad >= 0 {
+      let reason = @fix.check(texts[bad], plans[bad].fixes).unwrap()
+      println("refused " + plans[bad].path + ": " + @fix.describe(reason))
+      println("0 applied, 1 refused, 0 failed")
+      return
     }
   }
   let mut applied = 0
