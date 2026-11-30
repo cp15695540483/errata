@@ -6,6 +6,15 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ### Fixed
 
+- Leading whitespace on a manifest line is no longer part of the path. The
+  parser stopped trimming the start of a line while keeping the trailing tab,
+  so `  a.mbt<TAB>0<TAB>1<TAB>Z` looked for a file called " a.mbt" and found
+  nothing.
+- An empty file diffs as `@@ -1,0 +1,1 @@` instead of showing one removed
+  empty line.
+
+### Fixed
+
 - A deletion is expressed with a trailing tab: `path<TAB>start<TAB>len<TAB>`.
   That distinction survives parsing now. `trim` treated the trailing tab as
   whitespace and `String::split` dropped the empty field, so the column was lost

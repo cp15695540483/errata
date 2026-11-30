@@ -1,7 +1,13 @@
 ///|
 /// Split into lines without keeping the terminators.
+///
+/// An empty text has no lines. `split` would report one empty line for it, and
+/// the diff would then show that empty line as a removal.
 fn lines_of(text : String) -> Array[String] {
   let out : Array[String] = []
+  if text == "" {
+    return out
+  }
   for part in text.split("\n") {
     out.push(part.to_owned())
   }

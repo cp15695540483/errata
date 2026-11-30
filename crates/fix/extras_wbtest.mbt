@@ -81,3 +81,18 @@ test "a line that stops after three parts is skipped, not a deletion" {
   let plans = parse_manifest("a.mbt\t1\t2")
   assert_eq(plans.length(), 0)
 }
+
+///|
+test "leading whitespace does not become part of the path" {
+  let plans = parse_manifest("  a.mbt\t0\t1\tZ")
+  assert_eq(plans.length(), 1)
+  assert_eq(plans[0].path, "a.mbt")
+}
+
+///|
+test "an empty text has no lines in the diff" {
+  // Otherwise the diff shows the empty file as one removed line.
+  let d = diff("", "new1")
+  assert_eq(d.contains("-\n"), false)
+  assert_eq(d.contains("+new1"), true)
+}

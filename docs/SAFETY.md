@@ -149,6 +149,13 @@ that no file is written before every file has passed the check.
 
 ## What is out of scope
 
+A file is read into memory in one piece, so the practical limit is available
+memory rather than a fixed byte cap. Two files are never written at the same
+time: a run applies one file at a time, and the tool does not lock a file, so
+another process editing the same file while a run is in progress is outside
+what this library can detect. A disk that fills mid-write is reported as a
+write failure.
+
 No compiler re-run (the MoonBit core library has no subprocess API, so a
 fixpoint loop must be driven by a shell script). No syntax parsing. No claim
 that a fix is semantically right — only that it lands where it was aimed, once.

@@ -94,8 +94,15 @@ pub fn parse_manifest(text : String) -> Array[FilePlan] {
           (chars[end - 1].to_int() == 13 || chars[end - 1].to_int() == 32) {
       end = end - 1
     }
+    // Leading whitespace is not part of a path, so drop it; trailing tabs are
+    // kept because the last one is the empty replacement column.
+    let mut begin = 0
+    while begin < end &&
+          (chars[begin].to_int() == 32 || chars[begin].to_int() == 9) {
+      begin = begin + 1
+    }
     let kept : Array[Char] = []
-    for k = 0; k < end; k = k + 1 {
+    for k = begin; k < end; k = k + 1 {
       kept.push(chars[k])
     }
     let line = String::from_array(kept)
