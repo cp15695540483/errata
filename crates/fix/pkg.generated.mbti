@@ -57,6 +57,7 @@ pub(all) enum ApplyOutcome {
 pub(all) struct FilePlan {
   path : String
   fixes : Array[@error-report.Fix]
+  snapshot : String?
 }
 
 pub(all) struct Group {

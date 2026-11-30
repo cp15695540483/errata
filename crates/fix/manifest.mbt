@@ -3,6 +3,10 @@
 pub(all) struct FilePlan {
   path : String
   fixes : Array[@error-report.Fix]
+  /// The hash of the file the fixes were produced against, when the manifest
+  /// names one. A file whose bytes no longer hash to it is refused, which is what
+  /// keeps a re-run from inserting the same text twice.
+  snapshot : String?
 }
 
 ///|
@@ -84,6 +88,7 @@ fn make_fix(
 pub fn parse_manifest(text : String) -> Array[FilePlan] {
   let paths : Array[String] = []
   let groups : Array[Array[@error-report.Fix]] = []
+  let snapshots : Array[String?] = []
   for raw in text.split("\n") {
     // Strip trailing carriage returns and spaces only. A trailing tab is the
     // empty replacement column of a deletion, and `trim` treats a tab as
@@ -129,6 +134,13 @@ pub fn parse_manifest(text : String) -> Array[FilePlan] {
                   let g : Array[@error-report.Fix] = [fix]
                   paths.push(parts[0])
                   groups.push(g)
+                  snapshots.push(
+                    if parts.length() >= 5 {
+                      Some(parts[4])
+                    } else {
+                      None
+                    },
+                  )
                 } else {
                   groups[found].push(fix)
                 }
@@ -142,7 +154,7 @@ pub fn parse_manifest(text : String) -> Array[FilePlan] {
   }
   let plans : Array[FilePlan] = []
   for i = 0; i < paths.length(); i = i + 1 {
-    plans.push({ path: paths[i], fixes: groups[i], })
+    plans.push({ path: paths[i], fixes: groups[i], snapshot: snapshots[i], })
   }
   plans
 }

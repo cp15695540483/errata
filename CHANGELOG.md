@@ -2,6 +2,24 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## 0.4.6
+
+### Added
+
+- A manifest line may carry an optional fifth column: the content hash of the
+  file the fix set was produced against. `errata snapshot <path>` prints it, and
+  a run refuses a file that no longer hashes to it.
+
+### Fixed
+
+- A re-run no longer applies an insertion twice. The library already had
+  `snapshot_of` and `AddressedFix`, but the manifest had no way to name a
+  snapshot, so `fix` treated every run as fresh: an insertion at byte 1 turned
+  `abc` into `aXbc`, `aXXbc`, `aXXXbc` on successive runs. `README.md` claimed a
+  second run was "a visibly no-op", which was only true when the replacement
+  happened to equal the text already there. The claim is corrected and the
+  column that makes it true exists now.
+
 ## 0.4.5
 
 ### Fixed

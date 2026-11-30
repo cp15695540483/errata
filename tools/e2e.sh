@@ -124,6 +124,16 @@ check "transaction reports the failing file" "outside the file" "$out"
 assert_file "transaction leaves the first file alone" "aaa" "$TMP/w1.mbt"
 assert_file "transaction leaves the second file alone" "bbb" "$TMP/w2.mbt"
 
+# 13. a snapshot column stops a re-run from applying twice
+printf "abc\n" > "$TMP/s.mbt"
+snap=$(moon run cmd/errata -- snapshot "$TMP/s.mbt" 2>&1 | tail -1)
+printf "%s\t1\t0\tX\t%s\n" "$TMP/s.mbt" "$snap" > "$TMP/s.tsv"
+out=$(moon run cmd/errata -- fix "$TMP/s.tsv" --write 2>&1)
+check "snapshot run applies" "1 applied" "$out"
+out=$(moon run cmd/errata -- fix "$TMP/s.tsv" --write 2>&1)
+check "snapshot refuses the re-run" "changed since this fix set was produced" "$out"
+assert_file "snapshot keeps the file at one insertion" "aXbc" "$TMP/s.mbt"
+
 # 13. a write failure is counted separately from a refusal
 printf "abc\n" > "$TMP/ro.mbt"
 chmod 444 "$TMP/ro.mbt" 2>/dev/null

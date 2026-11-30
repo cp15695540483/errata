@@ -11,7 +11,7 @@ fn plan(
     replacement,
     description: "",
   }
-  { path, fixes: [fix], }
+  { path, fixes: [fix], snapshot: None, }
 }
 
 ///|

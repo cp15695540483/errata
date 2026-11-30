@@ -75,23 +75,29 @@ Preview a fix set (no write):
 moon run cmd/errata -- fix fixes.tsv
 ```
 
-A manifest is one fix per line, tab separated:
+A manifest is one fix per line, tab separated, with an optional fifth column:
 
 ```
-# path	start	len	replacement
+# path	start	len	replacement	[snapshot]
 src/lib.mbt	8	1	y
 src/lib.mbt	20	2	        # empty replacement deletes the range
+src/lib.mbt	8	1	y	6033cc9335b281b1
 ```
+
+`errata snapshot <path>` prints the hash for that fifth column. With it, a run
+refuses a file that no longer hashes to the recorded value, so the fix set only
+lands on the content it was produced against. That is what makes a re-run safe;
+without the column a manifest is just byte offsets, and running one twice that
+inserts text will insert it twice.
 
 Paths are used exactly as written, relative to the working directory, and the
 tool will write wherever a manifest points. Treat a manifest as you would a
 shell script: only run one you trust.
 
 Add `--write` to apply. A file whose text would not change is reported as
-`unchanged`, so a second run is visibly a no-op rather than a second edit. The
-closing line counts three outcomes separately, for example
-`1 applied, 0 refused, 0 failed`: `refused` is a fix set that failed the checks,
-while `failed` means the write itself did not land.
+`unchanged`. The closing line counts three outcomes separately, for example
+`1 applied, 0 refused, 0 failed`: `refused` is a fix set that failed the checks
+or hit a stale snapshot, while `failed` means the write itself did not land.
 
 ## From the library
 

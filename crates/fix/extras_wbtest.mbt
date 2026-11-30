@@ -96,3 +96,18 @@ test "an empty text has no lines in the diff" {
   assert_eq(d.contains("-\n"), false)
   assert_eq(d.contains("+new1"), true)
 }
+
+///|
+test "an optional snapshot column is parsed" {
+  let plans = parse_manifest("a.mbt\t0\t1\tZ\t6033cc9335b281b1")
+  assert_eq(plans.length(), 1)
+  match plans[0].snapshot {
+    Some(s) => assert_eq(s, "6033cc9335b281b1")
+    None => assert_eq("none", "some")
+  }
+}
+
+///|
+test "a manifest without a snapshot column has none" {
+  assert_eq(parse_manifest("a.mbt\t0\t1\tZ")[0].snapshot is None, true)
+}

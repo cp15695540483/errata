@@ -1,6 +1,6 @@
 ///|
 fn usage() -> String {
-  "usage: errata render <json-record> <source-text> | errata fix <manifest> [--write]\n\ncommands:\n  render <json-record> <source-text>  print one compiler record against a source text\n  fix <manifest> [--write]            preview or apply a tab-separated fix manifest\n\noptions:\n  --help, -h                          print this message\n  --write                             write the result instead of printing a diff\n\nexit status: 0 for applied, unchanged and refused alike; a refusal is reported on\nstdout as data rather than as a process failure."
+  "usage: errata render <json-record> <source-text> | errata fix <manifest> [--write] | errata snapshot <path>\n\ncommands:\n  render <json-record> <source-text>  print one compiler record against a source text\n  fix <manifest> [--write]            preview or apply a tab-separated fix manifest\n\noptions:\n  --help, -h                          print this message\n  --write                             write the result instead of printing a diff\n\nexit status: 0 for applied, unchanged and refused alike; a refusal is reported on\nstdout as data rather than as a process failure."
 }
 
 ///|
@@ -42,6 +42,18 @@ fn args_after(args : Array[String], mode : String) -> Array[String] {
 }
 
 ///|
+/// Print the content hash of a file, for the optional fifth manifest column.
+///
+/// A manifest line may carry this hash; a file that no longer hashes to it is
+/// refused, so re-running an insertion does not insert the same text twice.
+fn run_snapshot(path : String) -> Unit {
+  match read_text(path) {
+    Some(text) => println(@fix.snapshot_of(text))
+    None => println("cannot read " + path + " (missing or not UTF-8)")
+  }
+}
+
+///|
 /// Apply the manifest in dry-run mode, printing a diff per file, or write the
 /// result when `--write` is present.
 fn run_fix(manifest_path : String, write : Bool) -> Unit {
@@ -80,6 +92,28 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
     if bad >= 0 {
       let reason = @fix.check(texts[bad], plans[bad].fixes).unwrap()
       println("refused " + plans[bad].path + ": " + @fix.describe(reason))
+      println("0 applied, 1 refused, 0 failed")
+      return
+    }
+    // A plan may name the hash of the file it was produced against. When it does,
+    // a file that no longer hashes to it is refused, so re-running an insertion
+    // does not insert the same text a second time.
+    let mut stale = -1
+    for i = 0; i < plans.length(); i = i + 1 {
+      match plans[i].snapshot {
+        Some(want) =>
+          if stale < 0 && @fix.snapshot_of(texts[i]) != want {
+            stale = i
+          }
+        None => ()
+      }
+    }
+    if stale >= 0 {
+      println(
+        "refused " +
+        plans[stale].path +
+        ": the file changed since this fix set was produced",
+      )
       println("0 applied, 1 refused, 0 failed")
       return
     }
@@ -150,6 +184,8 @@ fn main {
       }
     }
     run_fix(fix_args[0], write)
+  } else if args_after(args, "snapshot").length() >= 1 {
+    run_snapshot(args_after(args, "snapshot")[0])
   } else {
     println(usage())
   }
