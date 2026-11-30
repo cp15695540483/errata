@@ -2,6 +2,18 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## 0.4.5
+
+### Fixed
+
+- Rendering a diagnostic against a source that contains multi-byte characters no
+  longer raises a runtime error. `range_of_loc` reports byte offsets, which is
+  what a fix needs, but the renderer indexes a source by characters, so a span
+  taken after a multi-byte character pointed past the end of the string and the
+  renderer crashed with "invalid start or end index for
+  String::codepoint_length". The byte range is converted to a character range
+  before it becomes a span, and `range_of_loc` keeps its byte contract.
+
 ## 0.4.4
 
 ### Fixed

@@ -149,6 +149,25 @@ fn utf8_len(cp : Int32) -> Int32 {
 }
 
 ///|
+/// Convert a byte offset into a character offset.
+///
+/// `range_of_loc` reports byte offsets because that is what a fix needs, but the
+/// renderer indexes a source by characters, so a byte offset taken after a
+/// multi-byte character points past the end of the string and the renderer
+/// raises. This counts the characters that precede the given byte offset.
+fn char_index_of(chars : Array[Char], byte_offset : Int32) -> Int32 {
+  let mut offset = 0
+  let mut index = 0
+  let mut i = 0
+  while i < chars.length() && offset < byte_offset {
+    offset = offset + utf8_len(chars[i].to_int())
+    index = index + 1
+    i = i + 1
+  }
+  index
+}
+
+///|
 /// Byte offset of a 1-based (line, column) pair, or -1.
 fn byte_of(chars : Array[Char], line : Int32, column : Int32) -> Int32 {
   let n = chars.length()
@@ -273,7 +292,13 @@ pub fn render_line(
   match range_of_loc(source_text, record.loc) {
     Some(pair) => {
       let (start, stop) = pair
-      let span = @error-report.Span::of_range(start, stop)
+      // The renderer indexes by characters, so the byte range has to be
+      // converted before it becomes a span.
+      let chars = source_text.to_array()
+      let span = @error-report.Span::of_range(
+        char_index_of(chars, start),
+        char_index_of(chars, stop),
+      )
       report = report.with_label(
         @error-report.Label::primary(sid, span, message=record.message),
       )
