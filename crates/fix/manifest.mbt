@@ -8,10 +8,23 @@ pub(all) struct FilePlan {
 ///|
 /// Split one manifest line into its four fields.
 fn fields(line : String) -> Array[String] {
+  // A tab-separated line keeps a trailing empty field, so `path<TAB>start<TAB>len<TAB>`
+  // is four parts and an explicit deletion stays distinguishable from a line that
+  // simply stopped early. `String::split` drops the trailing empty field, which is
+  // why this scans instead.
   let out : Array[String] = []
-  for part in line.split("\t") {
-    out.push(part.to_owned())
+  let mut cur : Array[Char] = []
+  for c in line.to_array() {
+    if c.to_int() == 9 {
+      out.push(String::from_array(cur))
+      // Rebind instead of clearing: clearing in place would empty the array the
+      // string just took its characters from.
+      cur = []
+    } else {
+      cur.push(c)
+    }
   }
+  out.push(String::from_array(cur))
   out
 }
 
@@ -72,24 +85,33 @@ pub fn parse_manifest(text : String) -> Array[FilePlan] {
   let paths : Array[String] = []
   let groups : Array[Array[@error-report.Fix]] = []
   for raw in text.split("\n") {
-    let line = raw.trim().to_owned()
-    let skip = line == "" || line.has_prefix("#")
+    // Strip trailing carriage returns and spaces only. A trailing tab is the
+    // empty replacement column of a deletion, and `trim` treats a tab as
+    // whitespace, which would erase the distinction this parser relies on.
+    let chars = raw.to_array()
+    let mut end = chars.length()
+    while end > 0 &&
+          (chars[end - 1].to_int() == 13 || chars[end - 1].to_int() == 32) {
+      end = end - 1
+    }
+    let kept : Array[Char] = []
+    for k = 0; k < end; k = k + 1 {
+      kept.push(chars[k])
+    }
+    let line = String::from_array(kept)
+    let trimmed = line.trim()
+    let skip = trimmed == "" || trimmed.has_prefix("#")
     if !skip {
       let parts = fields(line)
-      // `fields` drops a trailing empty field, so `path<TAB>start<TAB>len<TAB>`
-      // arrives as three parts. A missing fourth part means "replace with
-      // nothing", which is how a manifest expresses a deletion.
-      if parts.length() >= 3 {
-        match to_int(parts[1]) {
+      // Four parts are required: the fourth may be empty (a deletion) but a line
+      // that stops after three parts is malformed and is skipped, so a missing
+      // replacement cannot silently turn into a deletion.
+      if parts.length() >= 4 {
+        match to_int(parts[1].trim().to_owned()) {
           Some(start) =>
-            match to_int(parts[2]) {
+            match to_int(parts[2].trim().to_owned()) {
               Some(len) => {
-                let replacement = if parts.length() >= 4 {
-                  parts[3]
-                } else {
-                  ""
-                }
-                let fix = make_fix(start, len, replacement)
+                let fix = make_fix(start, len, parts[3])
                 let mut found = -1
                 for k = 0; k < paths.length(); k = k + 1 {
                   if found < 0 && paths[k] == parts[0] {

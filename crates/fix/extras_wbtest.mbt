@@ -73,3 +73,11 @@ test "a line unchanged between two edits stays context in the diff" {
   assert_eq(d.contains("+line2"), false)
   assert_eq(d.contains(" line2"), true)
 }
+
+///|
+test "a line that stops after three parts is skipped, not a deletion" {
+  // Without the trailing tab the replacement column is absent, which is a
+  // malformed line; treating it as a deletion would delete by accident.
+  let plans = parse_manifest("a.mbt\t1\t2")
+  assert_eq(plans.length(), 0)
+}

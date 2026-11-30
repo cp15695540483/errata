@@ -6,6 +6,15 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ### Fixed
 
+- A deletion is expressed with a trailing tab: `path<TAB>start<TAB>len<TAB>`.
+  That distinction survives parsing now. `trim` treated the trailing tab as
+  whitespace and `String::split` dropped the empty field, so the column was lost
+  and an explicit deletion was skipped as malformed. A line that stops after
+  three parts is still skipped, so a forgotten replacement cannot delete by
+  accident.
+
+### Fixed
+
 - A manifest line with an empty replacement is a deletion, and it now takes
   effect. `fields` drops a trailing empty field, so `path<TAB>start<TAB>len<TAB>`
   arrived with three parts and the line was silently skipped: a manifest that
