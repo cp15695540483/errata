@@ -132,6 +132,7 @@ out=$(moon run cmd/errata -- fix "$TMP/s.tsv" --write 2>&1)
 check "snapshot run applies" "1 applied" "$out"
 out=$(moon run cmd/errata -- fix "$TMP/s.tsv" --write 2>&1)
 check "snapshot refuses the re-run" "changed since this fix set was produced" "$out"
+check "snapshot refusal counts nothing applied" "0 applied, 1 refused, 0 failed" "$out"
 assert_file "snapshot keeps the file at one insertion" "aXbc" "$TMP/s.mbt"
 
 # 13. a write failure is counted separately from a refusal

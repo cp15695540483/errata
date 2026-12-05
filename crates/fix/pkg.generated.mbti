@@ -26,6 +26,8 @@ pub fn describe(Refusal) -> String
 
 pub fn diff(String, String) -> String
 
+pub fn first_refusal(Array[FilePlan], Array[String]) -> (Int32, Refusal)?
+
 pub fn group(Array[@error-report.Fix]) -> Array[Group]
 
 pub fn parse_manifest(String) -> Array[FilePlan]
@@ -47,6 +49,11 @@ pub(all) struct AddressedFix {
   fix : @error-report.Fix
   expected : String?
   snapshot : String?
+}
+
+pub(all) struct AppliedFile {
+  path : String
+  text : String
 }
 
 pub(all) enum ApplyOutcome {
@@ -78,7 +85,7 @@ pub(all) struct Summary {
 }
 
 pub(all) enum TransactionOutcome {
-  AllApplied(Int32)
+  AllApplied(Array[AppliedFile])
   Refused(String, Refusal)
 }
 

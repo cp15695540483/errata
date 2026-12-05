@@ -2,6 +2,37 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## 0.5.0
+
+### Changed
+
+- **Breaking:** `TransactionOutcome::AllApplied` carries `Array[AppliedFile]`
+  instead of a count. A caller that only needs the number uses
+  `AllApplied(files).length()`; a caller that wants to write the result has the
+  new text of every file, including a file the fixes did not change.
+- `verify` now also checks `FilePlan.snapshot`. Its return value is still the
+  index of the first file that would refuse, or -1, so existing callers keep
+  their contract while a stale file is reported like any other refusal.
+
+### Fixed
+
+- `apply_all` applied a fix set without checking `FilePlan.snapshot`, so a file
+  edited outside the tool was rewritten from a stale plan. It now refuses the
+  whole transaction as `Stale(i)`, the same verdict the CLI had.
+- `apply_all` computed every file's new text and then discarded it with
+  `ignore(changed)`, so `AllApplied(1)` reported a success whose text the caller
+  could not reach. `AllApplied` now means the new texts are ready to write.
+
+### Added
+
+- `first_refusal(plans, texts) -> (Int32, Refusal)?` returns the failing index
+  together with the reason, so a caller does not run `check` a second time. This
+  removes the trap where `check` passes, only the snapshot fails, and the old
+  `check(...).unwrap()` panicked.
+- Three white-box tests for the stale-snapshot refusal and for the returned
+  text, and one smoke-test assertion that a refused snapshot re-run reports
+  `0 applied, 1 refused, 0 failed`.
+
 ## 0.4.6
 
 ### Added

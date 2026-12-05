@@ -88,34 +88,21 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
       println("0 applied, 0 refused, 0 failed")
       return
     }
-    let bad = @fix.verify(plans, texts)
-    if bad >= 0 {
-      let reason = @fix.check(texts[bad], plans[bad].fixes).unwrap()
-      println("refused " + plans[bad].path + ": " + @fix.describe(reason))
-      println("0 applied, 1 refused, 0 failed")
-      return
-    }
-    // A plan may name the hash of the file it was produced against. When it does,
-    // a file that no longer hashes to it is refused, so re-running an insertion
-    // does not insert the same text a second time.
-    let mut stale = -1
-    for i = 0; i < plans.length(); i = i + 1 {
-      match plans[i].snapshot {
-        Some(want) =>
-          if stale < 0 && @fix.snapshot_of(texts[i]) != want {
-            stale = i
-          }
-        None => ()
+    // A plan may name the hash of the file it was produced against. `first_refusal`
+    // checks that snapshot with the fix set, and returns the reason with the
+    // index, so this path never runs `check` a second time and never unwraps a
+    // `None` when the only problem is a stale file.
+    match @fix.first_refusal(plans, texts) {
+      Some((bad, reason)) => {
+        let detail = match reason {
+          @fix.Stale(_) => "the file changed since this fix set was produced"
+          _ => @fix.describe(reason)
+        }
+        println("refused " + plans[bad].path + ": " + detail)
+        println("0 applied, 1 refused, 0 failed")
+        return
       }
-    }
-    if stale >= 0 {
-      println(
-        "refused " +
-        plans[stale].path +
-        ": the file changed since this fix set was produced",
-      )
-      println("0 applied, 1 refused, 0 failed")
-      return
+      None => ()
     }
   }
   let mut applied = 0

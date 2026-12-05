@@ -14,28 +14,29 @@ for f in crates/fix/*.mbt crates/moonc/*.mbt; do grep -h "^pub fn " "$f"; done \
 
 | Public function | Test references | Covered |
 | --- | --- | --- |
-| `apply` | 37 | yes |
+| `apply` | 42 | yes |
 | `apply_addressed` | 10 | yes |
-| `apply_all` | 3 | yes |
+| `apply_all` | 6 | yes |
 | `apply_verified` | 6 | yes |
-| `check` | 5 | yes |
+| `check` | 6 | yes |
 | `check_addressed` | 2 | yes |
 | `count` | 9 | yes |
 | `dedup` | 5 | yes |
 | `describe` | 3 | yes |
-| `diff` | 8 | yes |
-| `field` | 5 | yes |
+| `diff` | 13 | yes |
+| `field` | 6 | yes |
+| `first_refusal` | 1 | yes |
 | `group` | 6 | yes |
-| `parse` | 4 | yes |
-| `parse_manifest` | 4 | yes |
-| `range_of_loc` | 2 | yes |
-| `render_line` | 2 | yes |
-| `snapshot_of` | 9 | yes |
+| `parse` | 10 | yes |
+| `parse_manifest` | 9 | yes |
+| `range_of_loc` | 4 | yes |
+| `render_line` | 3 | yes |
+| `snapshot_of` | 11 | yes |
 | `sorted` | 3 | yes |
 | `summary` | 2 | yes |
 | `unique_count` | 4 | yes |
 | `verify` | 2 | yes |
 
-Total white-box tests: 51 (wasm-gc; the same count passes on js).
+Total white-box tests: 63 (wasm-gc; the same count passes on js).
 
 Every public function is named in at least one test.
