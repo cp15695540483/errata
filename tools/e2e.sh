@@ -143,6 +143,16 @@ out=$(moon run cmd/errata -- fix "$TMP/ro.tsv" --write 2>&1)
 check "write failure is counted" "1 failed" "$out"
 chmod 644 "$TMP/ro.mbt" 2>/dev/null
 
+# 14. a failed write rolls back the files already written
+printf "aaa\n" > "$TMP/r1.mbt"
+printf "bbb\n" > "$TMP/r2.mbt"
+printf "%s\t0\t1\tX\n%s\t0\t1\tY\n" "$TMP/r1.mbt" "$TMP/r2.mbt" > "$TMP/rollback.tsv"
+chmod 444 "$TMP/r2.mbt"
+out=$(moon run cmd/errata -- fix "$TMP/rollback.tsv" --write 2>&1)
+check "rollback reports the failing file" "cannot write" "$out"
+assert_file "rollback restores the first file" "aaa" "$TMP/r1.mbt"
+chmod 644 "$TMP/r2.mbt"
+
 rm -rf "$TMP"
 printf "\n%d passed, %d failed\n" "$pass" "$fail"
 [ "$fail" -eq 0 ]

@@ -122,36 +122,44 @@ ranges only; it does not know whether two edits make sense together.
 
 ### Mechanism
 
-The library and the CLI run the same check: `first_refusal` runs `check` on
-every text and then compares every plan's `snapshot` with `snapshot_of(text)`,
-returning the first failing index and its `Refusal`. Nothing is written unless
-every plan passes. `verify` returns that index; `apply_all` returns the same
-verdict together with the new text of every file, and the CLI reports the path
-and the reason before applying anything.
+The transaction has two phases. In the check phase, `first_refusal` runs `check`
+on every text and compares every snapshot, so a refused plan stops the run before
+any file is touched. In the write phase, the CLI writes files one at a time and
+keeps each file's previous text; if a write fails, it restores the files already
+written and stops. The final report names the file that failed and how many files
+were rolled back. The library stays pure: `apply_all` returns the new text of
+every file and never touches the disk.
 
 ### User flow
 
 1. The CLI reads every file the manifest names.
 2. `first_refusal` dry-checks every fix set and every snapshot.
 3. On a failing index the CLI prints the path and the reason and returns
-   without writing; otherwise it applies each plan and writes.
-4. A library caller passes the same texts to `apply_all`; `AllApplied` carries
-   one `AppliedFile` per plan, so the caller writes the text it was given.
+   without writing.
+4. Otherwise it applies each plan and writes it, remembering the previous text.
+5. If a write fails, it restores the files already written, prints
+   `cannot write <path>`, and reports how many files were rolled back.
+6. A library caller passes the same texts to `apply_all`; `AllApplied` carries
+   one `AppliedFile` per plan, so the caller writes the text it was given and
+   must provide its own rollback if it needs one.
 
 ### Case
 
 Two plans, the second with a range past the end of its file: the result is
-`Refused("b", ...)` and the first file is not written. A plan whose text would
-not change still appears in `AllApplied` with its original text; the count is
-`files.length()`, not a count of changed files.
+`Refused("b", ...)` and the first file is not written. Two valid plans whose
+second file cannot be written: the first is restored to its original bytes and
+the closing line is `0 applied, 0 refused, 1 failed (rolled back 1 file(s))`.
+A plan whose text would not change is not written, so it is not part of the
+rollback set.
 
 ### Boundary
 
-"All or nothing" is about the decision, not the write: the library returns the
-verdict and the new text, the caller performs the writes. A process that dies
-between two writes can still leave a partial result. What it does guarantee is
-that no file is written before every file has passed the check, including its
-snapshot.
+A rollback can itself fail (a full disk makes restoring fail too). When that
+happens the run reports how many files could not be restored, and the working
+tree is left in a state that needs manual attention. A process that dies between
+two writes can still leave a partial result, and a write that succeeded before
+the crash cannot be undone: the guarantee covers a write that returns an error,
+not a process that is killed mid-run.
 
 ## What is out of scope
 

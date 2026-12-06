@@ -2,6 +2,26 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## 0.5.1
+
+### Added
+
+- A write run now rolls back the files it already wrote when a later write
+  fails. The check phase already holds every file's previous text, so the CLI
+  records `(path, original)` as it writes and restores those files on the first
+  failure. The closing line is `0 applied, 0 refused, 1 failed (rolled back N
+  file(s))`; if a restore also fails, it reports how many files could not be
+  restored instead of claiming the transaction was undone.
+- Two smoke-test assertions for the rollback: the second file is read-only and
+  the first must be restored byte for byte.
+
+### Changed
+
+- `docs/SAFETY.md` Guarantee 4 describes the two phases (check, then write with
+  rollback), including the case where a rollback itself fails. The README and
+  the proposal use the same wording: the pre-check is all-or-nothing, while
+  writes are per-file and roll back on an error.
+
 ## 0.5.0
 
 ### Changed

@@ -17,7 +17,7 @@ safely. errata does that, and reuses error-report for everything else.
 | Check a fix set before touching the file: range, character boundary, intersection | implemented |
 | Apply a fix set in one pass, refusing instead of corrupting | implemented |
 | Refuse a stale set whose range no longer fits the current text | implemented |
-| All-or-nothing transaction across files, reporting the failing path | implemented |
+| All-or-nothing transaction across files: a failed write rolls back the files already written | implemented |
 | Order independence: the same set applies the same way whatever the input order | implemented |
 | Manifest parsing, grouped per file, one bad line does not hide the rest | implemented |
 | Unified-style diff for a dry run | implemented |
@@ -98,6 +98,10 @@ Add `--write` to apply. A file whose text would not change is reported as
 `unchanged`. The closing line counts three outcomes separately, for example
 `1 applied, 0 refused, 0 failed`: `refused` is a fix set that failed the checks
 or hit a stale snapshot, while `failed` means the write itself did not land.
+A failed write rolls back the files already written, so the line reads
+`0 applied, 0 refused, 1 failed (rolled back N file(s))`; if a restore also
+fails, it reports how many files could not be restored instead of claiming the
+transaction was undone.
 
 ## From the library
 

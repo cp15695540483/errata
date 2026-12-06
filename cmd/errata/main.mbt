@@ -72,8 +72,8 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
   // A write run is a transaction: every file must be readable and every fix set
   // must pass before a single byte is written, so a refused set leaves the whole
   // run untouched instead of landing whichever files happened to come first.
+  let texts : Array[String] = []
   if write {
-    let texts : Array[String] = []
     let mut read_failed = false
     for i = 0; i < plans.length(); i = i + 1 {
       match read_text(plans[i].path) {
@@ -107,14 +107,21 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
   }
   let mut applied = 0
   let mut refused = 0
-  let mut failed = 0
+  // In a write run, `texts[i]` is the pre-checked original of `plans[i]`, so it
+  // is both the source to apply against and the text to restore on rollback.
+  let written : Array[(String, String)] = []
+  let mut failed_path : String? = None
   for i = 0; i < plans.length(); i = i + 1 {
     let plan = plans[i]
-    let source = match read_text(plan.path) {
-      Some(v) => v
-      None => {
-        println("cannot read " + plan.path)
-        continue
+    let source = if write {
+      texts[i]
+    } else {
+      match read_text(plan.path) {
+        Some(v) => v
+        None => {
+          println("cannot read " + plan.path)
+          continue
+        }
       }
     }
     match @fix.apply(source, plan.fixes) {
@@ -122,13 +129,13 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
         if next == source {
           println("unchanged " + plan.path)
         } else if write {
-          let ok = write_text(plan.path, next)
-          if ok {
+          if write_text(plan.path, next) {
             applied = applied + 1
+            written.push((plan.path, source))
             println("fixed " + plan.path)
           } else {
-            failed = failed + 1
-            println("cannot write " + plan.path)
+            failed_path = Some(plan.path)
+            break
           }
         } else {
           applied = applied + 1
@@ -141,14 +148,42 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
       }
     }
   }
+  match failed_path {
+    Some(path) => {
+      // A rollback can fail too, for example when the disk that refused the write
+      // also refuses the restore. Report how many files need manual attention
+      // instead of claiming the transaction was undone.
+      let mut rollback_failed = 0
+      for i = 0; i < written.length(); i = i + 1 {
+        let (p, original) = written[i]
+        if !write_text(p, original) {
+          rollback_failed = rollback_failed + 1
+        }
+      }
+      println("cannot write " + path)
+      if rollback_failed == 0 {
+        println(
+          "0 applied, 0 refused, 1 failed (rolled back " +
+          written.length().to_string() +
+          " file(s))",
+        )
+      } else {
+        println(
+          "0 applied, 0 refused, 1 failed (WARNING: " +
+          rollback_failed.to_string() +
+          " file(s) could not be restored)",
+        )
+      }
+      return
+    }
+    None => ()
+  }
   println(
     "" +
     applied.to_string() +
     " applied, " +
     refused.to_string() +
-    " refused, " +
-    failed.to_string() +
-    " failed",
+    " refused, 0 failed",
   )
 }
 
