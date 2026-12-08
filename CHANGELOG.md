@@ -2,6 +2,23 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## 0.5.3
+
+### Changed
+
+- The smoke test is readable from a CI log. `ERRATA_E2E_TRACE=1` prints
+  `RUN <name>` before every assertion, and the closing line reports passed,
+  failed and skipped counts together with the total number of assertions. A
+  failing assertion still makes the script exit non-zero, and the run continues
+  so one pass reports the whole suite instead of stopping at the first failure.
+- Two failure constructs no longer lean on `chmod 444`. Occupying the backup
+  path with a directory forces the same refusal for root and administrator as
+  for an ordinary user, so "a write failure is counted" and "rollback restores
+  the file" run on any runner. The read-only construct stays for the "kept
+  backup" path, and when the process can override the attribute it is skipped
+  with an explicit `SKIPPED ... (an append to a 444 file succeeded, elevated=1)`
+  line instead of passing for the wrong reason.
+
 ## 0.5.2
 
 ### Added

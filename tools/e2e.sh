@@ -10,11 +10,31 @@ mkdir -p "$TMP"
 
 pass=0
 fail=0
+skip=0
+
+# Print each assertion as it runs when ERRATA_E2E_TRACE=1. Without it a passing
+# assertion leaves no trace, and a CI log can only show that the script ended
+# without failures, not that a particular assertion was reached at all.
+note() {
+  if [ "${ERRATA_E2E_TRACE:-0}" = "1" ]; then
+    printf "RUN %s\n" "$1"
+  fi
+  return 0
+}
+
+# An assertion that could not be given a fair input. It is counted apart from a
+# pass and printed, so a skip shows up in the log and in the total instead of
+# looking like a success.
+skip_note() {
+  skip=$((skip + 1))
+  printf "SKIPPED %s (%s)\n" "$1" "$2"
+}
 
 check() {
   name="$1"
   want="$2"
   got="$3"
+  note "$name"
   if printf "%s" "$got" | grep -qF -- "$want"; then
     pass=$((pass + 1))
   else
@@ -23,10 +43,25 @@ check() {
   fi
 }
 
+# The mirror of `check`: the needle must be absent.
+refute() {
+  name="$1"
+  needle="$2"
+  got="$3"
+  note "$name"
+  if printf "%s" "$got" | grep -qF -- "$needle"; then
+    fail=$((fail + 1))
+    printf "FAIL %s\n  unexpected: %s\n  got:  %s\n" "$name" "$needle" "$got"
+  else
+    pass=$((pass + 1))
+  fi
+}
+
 assert_file() {
   name="$1"
   want="$2"
   file="$3"
+  note "$name"
   got=$(cat "$file" 2>/dev/null || true)
   if [ "$got" = "$want" ]; then
     pass=$((pass + 1))
@@ -39,6 +74,7 @@ assert_file() {
 assert_no_file() {
   name="$1"
   file="$2"
+  note "$name"
   if [ -e "$file" ]; then
     fail=$((fail + 1))
     printf "FAIL %s\n  unexpected: %s\n" "$name" "$file"
@@ -46,6 +82,36 @@ assert_no_file() {
     pass=$((pass + 1))
   fi
 }
+
+# A read-only target is the cheapest way to force a failed write, but it only
+# fails when the process cannot override the attribute: root on Linux writes
+# through a 444 file, and so can a Windows token that holds the backup
+# privilege. Probe the permission model itself instead of guessing: if appending
+# to a 444 file succeeds, any assertion built on that construct would pass for
+# the wrong reason.
+permissions_block_write() {
+  probe="$TMP/perm-probe"
+  printf "x\n" > "$probe" 2>/dev/null || return 1
+  chmod 444 "$probe" 2>/dev/null || true
+  if ( printf "y" >> "$probe" ) 2>/dev/null; then
+    chmod 644 "$probe" 2>/dev/null || true
+    return 1
+  fi
+  chmod 644 "$probe" 2>/dev/null || true
+  return 0
+}
+
+case "$(uname -s 2>/dev/null || echo unknown)" in
+  Linux*) if [ "$(id -u 2>/dev/null || echo 0)" = "0" ]; then
+    elevated=1
+  else
+    elevated=0
+  fi ;;
+  *) if net session >/dev/null 2>&1; then elevated=1; else elevated=0; fi ;;
+esac
+printf "e2e: %s uid=%s elevated=%s\n" \
+  "$(uname -s 2>/dev/null || echo unknown)" \
+  "$(id -u 2>/dev/null || echo '?')" "$elevated"
 
 # 1. render prints a header and a caret
 out=$(moon run cmd/errata -- render '{"level":"error","error_code":4014,"loc":"1:9-1:10","message":"Expr Type Mismatch"}' 'let y = x + 1' 2>&1)
@@ -147,41 +213,68 @@ check "snapshot refuses the re-run" "changed since this fix set was produced" "$
 check "snapshot refusal counts nothing applied" "0 applied, 1 refused, 0 failed" "$out"
 assert_file "snapshot keeps the file at one insertion" "aXbc" "$TMP/s.mbt"
 
-# 13. a write failure is counted separately from a refusal
+# 13. a write failure is counted separately from a refusal. The failure is
+# forced by occupying the backup path with a directory instead of with a
+# permission bit: that fails for every user, so the count is exercised even on a
+# runner that could write through a read-only attribute.
 printf "abc\n" > "$TMP/ro.mbt"
-chmod 444 "$TMP/ro.mbt" 2>/dev/null
+mkdir "$TMP/ro.mbt.errata-backup"
 printf "%s\t1\t1\tQ\n" "$TMP/ro.mbt" > "$TMP/ro.tsv"
 out=$(moon run cmd/errata -- fix "$TMP/ro.tsv" --write 2>&1)
 check "write failure is counted" "1 failed" "$out"
-chmod 644 "$TMP/ro.mbt" 2>/dev/null
+assert_file "write failure leaves the refused target alone" "abc" "$TMP/ro.mbt"
 
 # 14. a failed write rolls back the files already written
 printf "aaa\n" > "$TMP/r1.mbt"
 printf "bbb\n" > "$TMP/r2.mbt"
 printf "%s\t0\t1\tX\n%s\t0\t1\tY\n" "$TMP/r1.mbt" "$TMP/r2.mbt" > "$TMP/rollback.tsv"
-chmod 444 "$TMP/r2.mbt"
+mkdir "$TMP/r2.mbt.errata-backup"
 out=$(moon run cmd/errata -- fix "$TMP/rollback.tsv" --write 2>&1)
 check "rollback reports the failing file" "cannot write" "$out"
 assert_file "rollback restores the first file" "aaa" "$TMP/r1.mbt"
 assert_no_file "rollback removes the backup of the restored file" "$TMP/r1.mbt.errata-backup"
-chmod 644 "$TMP/r2.mbt"
 
 # 15. a failed write never leaves a truncated target: the bytes stay and the
 # backup that makes a manual restore possible is kept and named. A read-only
 # target fails at open, so the bytes survive on their own; the point of the
 # assertion is that the backup exists at all, which it does not without one.
+# Only run this when the probe shows the attribute actually blocks a write,
+# because a process that can override it would write straight through and turn
+# the test into a false pass. Otherwise say so out loud.
 printf "keep me\n" > "$TMP/k1.mbt"
 printf "%s\t0\t4\tXXXX\n" "$TMP/k1.mbt" > "$TMP/k1.tsv"
-chmod 444 "$TMP/k1.mbt"
-out=$(moon run cmd/errata -- fix "$TMP/k1.tsv" --write 2>&1)
-check "truncation guard reports the failure" "cannot write" "$out"
-assert_file "truncation guard keeps the bytes" "keep me" "$TMP/k1.mbt"
-check "truncation guard names the backup" "left a backup at" "$out"
-assert_file "the kept backup holds the original bytes" "keep me" "$TMP/k1.mbt.errata-backup"
-chmod 644 "$TMP/k1.mbt"
-rm -f "$TMP/k1.mbt.errata-backup"
+if permissions_block_write; then
+  chmod 444 "$TMP/k1.mbt"
+  out=$(moon run cmd/errata -- fix "$TMP/k1.tsv" --write 2>&1)
+  check "truncation guard reports the failure" "cannot write" "$out"
+  assert_file "truncation guard keeps the bytes" "keep me" "$TMP/k1.mbt"
+  check "truncation guard names the backup" "left a backup at" "$out"
+  assert_file "the kept backup holds the original bytes" "keep me" "$TMP/k1.mbt.errata-backup"
+  chmod 644 "$TMP/k1.mbt"
+  rm -f "$TMP/k1.mbt.errata-backup"
+else
+  skip_note "truncation guard reports the failure" "an append to a 444 file succeeded, elevated=$elevated"
+  skip_note "truncation guard keeps the bytes" "an append to a 444 file succeeded, elevated=$elevated"
+  skip_note "truncation guard names the backup" "an append to a 444 file succeeded, elevated=$elevated"
+  skip_note "the kept backup holds the original bytes" "an append to a 444 file succeeded, elevated=$elevated"
+fi
+
+# 16. the same guarantee without leaning on permissions: when the backup cannot
+# be made, the write must be refused before the target is touched. Occupying the
+# backup path with a directory fails on every platform and for every user, root
+# and administrator included, because no write API can create a file where a
+# directory already sits. This is the construct the elevated case needs.
+printf "keep me\n" > "$TMP/p1.mbt"
+printf "%s\t0\t4\tXXXX\n" "$TMP/p1.mbt" > "$TMP/p1.tsv"
+mkdir "$TMP/p1.mbt.errata-backup"
+out=$(moon run cmd/errata -- fix "$TMP/p1.tsv" --write 2>&1)
+check "a blocked backup refuses the write" "cannot write" "$out"
+assert_file "a blocked backup leaves the target byte-identical" "keep me" "$TMP/p1.mbt"
+check "a blocked backup reports one failed file" "1 failed" "$out"
+refute "a blocked backup is not reported as kept" "left a backup at" "$out"
 
 rm -rf "$TMP"
-printf "\n%d passed, %d failed\n" "$pass" "$fail"
+printf "\n%d passed, %d failed, %d skipped (%d assertions)\n" \
+  "$pass" "$fail" "$skip" "$((pass + fail + skip))"
 [ "$fail" -eq 0 ]
 
