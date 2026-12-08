@@ -153,6 +153,21 @@ check "rollback reports the failing file" "cannot write" "$out"
 assert_file "rollback restores the first file" "aaa" "$TMP/r1.mbt"
 chmod 644 "$TMP/r2.mbt"
 
+# 15. a failed write never leaves a truncated target: the bytes stay and the
+# backup that makes a manual restore possible is kept and named. A read-only
+# target fails at open, so the bytes survive on their own; the point of the
+# assertion is that the backup exists at all, which it does not without one.
+printf "keep me\n" > "$TMP/k1.mbt"
+printf "%s\t0\t4\tXXXX\n" "$TMP/k1.mbt" > "$TMP/k1.tsv"
+chmod 444 "$TMP/k1.mbt"
+out=$(moon run cmd/errata -- fix "$TMP/k1.tsv" --write 2>&1)
+check "truncation guard reports the failure" "cannot write" "$out"
+assert_file "truncation guard keeps the bytes" "keep me" "$TMP/k1.mbt"
+check "truncation guard names the backup" "left a backup at" "$out"
+assert_file "the kept backup holds the original bytes" "keep me" "$TMP/k1.mbt.errata-backup"
+chmod 644 "$TMP/k1.mbt"
+rm -f "$TMP/k1.mbt.errata-backup"
+
 rm -rf "$TMP"
 printf "\n%d passed, %d failed\n" "$pass" "$fail"
 [ "$fail" -eq 0 ]

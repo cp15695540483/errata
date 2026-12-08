@@ -80,6 +80,19 @@ fn make_fix(
 }
 
 ///|
+/// Whether `path` is the sibling backup the CLI keeps during a write. A manifest
+/// that names one is refused, because that file holds another target's previous
+/// bytes and must not be treated as a fix target itself.
+fn is_backup_path(path : String) -> Bool {
+  let suffix = ".errata-backup"
+  let n = suffix.length()
+  if path.length() <= n {
+    return path == suffix
+  }
+  path[path.length() - n:].to_owned() == suffix
+}
+
+///|
 /// Parse a fix manifest.
 ///
 /// One fix per line: path, start, length, replacement, separated by tabs.
@@ -118,7 +131,12 @@ pub fn parse_manifest(text : String) -> Array[FilePlan] {
       // Four parts are required: the fourth may be empty (a deletion) but a line
       // that stops after three parts is malformed and is skipped, so a missing
       // replacement cannot silently turn into a deletion.
-      if parts.length() >= 4 {
+      //
+      // A path ending in the backup suffix is not a fix either: the CLI saves a
+      // target's previous bytes to `<path>.errata-backup`, so a plan for such a
+      // path would be overwritten by the backup of the plan that owns it. Skipped
+      // like any other line that cannot be honoured.
+      if parts.length() >= 4 && !is_backup_path(parts[0]) {
         match to_int(parts[1].trim().to_owned()) {
           Some(start) =>
             match to_int(parts[2].trim().to_owned()) {

@@ -18,12 +18,49 @@ fn read_text(path : String) -> String? {
 }
 
 ///|
-fn write_text(path : String, text : String) -> Bool {
-  let ok = @fs.write_bytes_to_file(path, @utf8.encode(text)) catch {
+/// Write `next` to `path` without ever leaving a truncated target behind.
+///
+/// `write_bytes_to_file` opens the target, truncates it and only then writes, so a
+/// failure halfway leaves a 0-byte or half file. The caller's rollback list cannot
+/// repair that, because it only learns about writes that returned true. Copying
+/// `original` to `<path>.errata-backup` first keeps the bytes recoverable: if the
+/// copy itself fails, not one byte of the target was touched; if the write fails,
+/// the backup is written back over the target; if even the restore fails, the
+/// backup is kept and its path printed, so the content can still be recovered by
+/// hand. Every other path removes the backup.
+fn write_text_safe(path : String, original : String, next : String) -> Bool {
+  let backup = path + ".errata-backup"
+  @fs.write_bytes_to_file(backup, @utf8.encode(original)) catch {
     _ => return false
   }
-  ignore(ok)
+  let mut written = true
+  @fs.write_bytes_to_file(path, @utf8.encode(next)) catch {
+    _ => written = false
+  }
+  if !written {
+    let mut restored = true
+    @fs.write_bytes_to_file(path, @utf8.encode(original)) catch {
+      _ => restored = false
+    }
+    if restored {
+      remove_backup(backup)
+    } else {
+      println("left a backup at " + backup)
+    }
+    return false
+  }
+  remove_backup(backup)
   true
+}
+
+///|
+/// Drop a backup that is no longer needed. A failure here is not fatal: the target
+/// already holds what it should, and Windows can refuse the delete while another
+/// handle on the backup is still open.
+fn remove_backup(backup : String) -> Unit {
+  @fs.remove_file(backup) catch {
+    _ => println("could not remove the backup at " + backup)
+  }
 }
 
 ///|
@@ -129,7 +166,7 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
         if next == source {
           println("unchanged " + plan.path)
         } else if write {
-          if write_text(plan.path, next) {
+          if write_text_safe(plan.path, source, next) {
             applied = applied + 1
             written.push((plan.path, source))
             println("fixed " + plan.path)
@@ -156,7 +193,14 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
       let mut rollback_failed = 0
       for i = 0; i < written.length(); i = i + 1 {
         let (p, original) = written[i]
-        if !write_text(p, original) {
+        // The restore is a write too, so it goes through the same guard: what is
+        // on disk now becomes its backup, and a restore that fails keeps that
+        // backup rather than truncating the file a second time.
+        let current = match read_text(p) {
+          Some(v) => v
+          None => ""
+        }
+        if !write_text_safe(p, current, original) {
           rollback_failed = rollback_failed + 1
         }
       }

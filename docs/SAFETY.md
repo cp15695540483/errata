@@ -124,11 +124,12 @@ ranges only; it does not know whether two edits make sense together.
 
 The transaction has two phases. In the check phase, `first_refusal` runs `check`
 on every text and compares every snapshot, so a refused plan stops the run before
-any file is touched. In the write phase, the CLI writes files one at a time and
-keeps each file's previous text; if a write fails, it restores the files already
-written and stops. The final report names the file that failed and how many files
-were rolled back. The library stays pure: `apply_all` returns the new text of
-every file and never touches the disk.
+any file is touched. In the write phase, the CLI writes files one at a time through `write_text_safe`,
+which copies each file's previous bytes to a sibling `.errata-backup` file before
+it touches the target; if a write fails, it restores that file from the backup
+and stops. The final report names the file that failed and how many files were
+rolled back. The library stays pure: `apply_all` returns the new text of every
+file and never touches the disk.
 
 ### User flow
 
@@ -160,6 +161,12 @@ tree is left in a state that needs manual attention. A process that dies between
 two writes can still leave a partial result, and a write that succeeded before
 the crash cannot be undone: the guarantee covers a write that returns an error,
 not a process that is killed mid-run.
+
+Every write goes through a backup: the original bytes are copied to a sibling
+`.errata-backup` file before the target is touched. A write that fails part-way
+restores the target from that backup and removes it. A rollback that also fails
+leaves the backup in place and prints its path, so the original bytes are still
+recoverable by hand. Files are never left truncated and unrecoverable.
 
 ## What is out of scope
 

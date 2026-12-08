@@ -2,6 +2,33 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## 0.5.2
+
+### Added
+
+- `write_text_safe` in the CLI: every write copies the target's previous bytes
+  to `<path>.errata-backup` before the file is touched. A write that fails
+  part-way is restored from that backup; if the restore also fails, the backup
+  is kept and its path printed, so no file is left truncated and unrecoverable.
+  A backup that cannot be written returns before the target is touched at all.
+  This matters because `write_bytes_to_file` opens the target, truncates it and
+  only then writes: the old code could leave a 0-byte or half file, and the
+  rollback list never held that path because the write had returned false.
+- `parse_manifest` skips a line whose path ends in `.errata-backup`: that file
+  holds another plan's previous bytes and must not become a target of its own.
+- Four smoke-test assertions for the failed write: the target keeps its bytes
+  and the backup that allows a manual restore is kept and named in the output.
+
+### Changed
+
+- The write loop and the rollback loop both go through `write_text_safe`, so a
+  restore cannot truncate a file a second time. A backup that will not delete is
+  reported instead of failing the run, because Windows can keep the handle open
+  past the call.
+- `docs/SAFETY.md` Guarantee 4 Boundary states the backup-first rule; the README
+  and the proposal now say "backup before writing, restore on failure" instead
+  of an unqualified rollback of the files already written.
+
 ## 0.5.1
 
 ### Added

@@ -111,3 +111,21 @@ test "an optional snapshot column is parsed" {
 test "a manifest without a snapshot column has none" {
   assert_eq(parse_manifest("a.mbt\t0\t1\tZ")[0].snapshot is None, true)
 }
+
+///|
+test "a path that is a write backup is refused" {
+  // The CLI saves a target's previous bytes beside it as `<path>.errata-backup`.
+  // A plan naming that file would be overwritten by the backup of the plan that
+  // owns it, so the line is skipped instead of becoming a target.
+  let plans = parse_manifest("a.mbt\t0\t1\tZ\nb.mbt.errata-backup\t0\t1\tY")
+  assert_eq(plans.length(), 1)
+  assert_eq(plans[0].path, "a.mbt")
+  assert_eq(parse_manifest("b.mbt.errata-backup\t0\t1\tY").length(), 0)
+}
+
+///|
+test "a backup path is still readable as a suffix" {
+  // The check is on the whole last segment, not on a name that merely mentions
+  // it: a normal file named after the suffix in the middle stays a target.
+  assert_eq(parse_manifest("a.errata-backup.mbt\t0\t1\tZ").length(), 1)
+}
