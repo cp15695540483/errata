@@ -16,8 +16,9 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
   rollback list never held that path because the write had returned false.
 - `parse_manifest` skips a line whose path ends in `.errata-backup`: that file
   holds another plan's previous bytes and must not become a target of its own.
-- Four smoke-test assertions for the failed write: the target keeps its bytes
-  and the backup that allows a manual restore is kept and named in the output.
+- Six smoke-test assertions: a failed write keeps its bytes and the named
+  backup that allows a manual restore, while a write that lands and a file that
+  a rollback restored both leave no backup behind.
 
 ### Changed
 

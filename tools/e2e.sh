@@ -36,6 +36,17 @@ assert_file() {
   fi
 }
 
+assert_no_file() {
+  name="$1"
+  file="$2"
+  if [ -e "$file" ]; then
+    fail=$((fail + 1))
+    printf "FAIL %s\n  unexpected: %s\n" "$name" "$file"
+  else
+    pass=$((pass + 1))
+  fi
+}
+
 # 1. render prints a header and a caret
 out=$(moon run cmd/errata -- render '{"level":"error","error_code":4014,"loc":"1:9-1:10","message":"Expr Type Mismatch"}' 'let y = x + 1' 2>&1)
 check "render header" "error[4014]: Expr Type Mismatch" "$out"
@@ -53,6 +64,7 @@ assert_file "dry-run leaves the file alone" "let y = x + 1" "$TMP/demo.mbt"
 out=$(moon run cmd/errata -- fix "$TMP/fix.tsv" --write 2>&1)
 check "write reports applied" "1 applied, 0 refused, 0 failed" "$out"
 assert_file "write changes the file" "let y = y + 1" "$TMP/demo.mbt"
+assert_no_file "a landed write removes its backup" "$TMP/demo.mbt.errata-backup"
 
 # 4. a second run is a no-op
 out=$(moon run cmd/errata -- fix "$TMP/fix.tsv" --write 2>&1)
@@ -151,6 +163,7 @@ chmod 444 "$TMP/r2.mbt"
 out=$(moon run cmd/errata -- fix "$TMP/rollback.tsv" --write 2>&1)
 check "rollback reports the failing file" "cannot write" "$out"
 assert_file "rollback restores the first file" "aaa" "$TMP/r1.mbt"
+assert_no_file "rollback removes the backup of the restored file" "$TMP/r1.mbt.errata-backup"
 chmod 644 "$TMP/r2.mbt"
 
 # 15. a failed write never leaves a truncated target: the bytes stay and the
