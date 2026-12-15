@@ -28,7 +28,7 @@ and offers no way to apply them. errata adds exactly that layer:
 
 | Project | License | What informs the semantics |
 | --- | --- | --- |
-| rustfix, part of rust-lang/cargo | MIT OR Apache-2.0 | what "applying a suggestion" must guarantee: no overlap, no stale span, no partial write |
+| [`rustfix`](https://github.com/rust-lang/cargo), part of rust-lang/cargo | MIT OR Apache-2.0 | what "applying a suggestion" must guarantee: no overlap, no stale span, no partial write |
 
 No code has been copied from either project. If a later change adapts code, the
 file will carry the upstream notice and `NOTICE` will reproduce the license.

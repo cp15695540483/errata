@@ -8,6 +8,6 @@
 Both are permissive and compatible with this project MIT licence. Nothing is
 vendored: the packages are declared in `moon.mod` and resolved by the toolchain.
 
-Reference only, not a dependency: `rustfix` (rust-lang/cargo, MIT OR Apache-2.0)
+Reference only, not a dependency: `rustfix` ([rust-lang/cargo](https://github.com/rust-lang/cargo), MIT OR Apache-2.0)
 informs the three guarantees (no overlap, no stale span, no half-written file);
 no code is copied from it.
