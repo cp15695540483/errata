@@ -24,7 +24,8 @@ safely. errata does that, and reuses error-report for everything else.
 | `errata fix <manifest> [--write]` | implemented |
 | `errata render <json-record> <source>` through error-report | implemented |
 | Fixpoint loop that re-checks after applying | not implemented |
-| Report set: sort, dedupe, group, summary counts, exit codes | not implemented |
+| Report set: sort, dedupe, group, summary counts | implemented |
+| Per-outcome exit codes | not implemented |
 
 ## What this project deliberately does not do
 
@@ -37,7 +38,7 @@ safely. errata does that, and reuses error-report for everything else.
 ## Requirements
 
 - MoonBit toolchain `0.1.20261104` or newer; that is the version this project is developed and tested against.
-- `wasm-gc` and `js` are built and tested on every CI run. `native` needs a C toolchain: gcc on Linux, MSVC Build Tools with the Windows SDK on Windows.
+- `wasm-gc`, `js` and `native` are built and tested on every CI run. `native` needs a C toolchain: gcc on Linux, MSVC Build Tools with the Windows SDK on Windows.
 - `snapshot_of` is a 64-bit content hash used to refuse a stale fix set. It is a guard, not a cryptographic signature.
 - A file is read into memory as a whole, so the practical input limit is available memory rather than a fixed byte cap.
 - A manifest is UTF-8 TSV: `path<TAB>start<TAB>len<TAB>replacement`, byte offsets, `#` comments. Malformed lines are skipped.
@@ -45,8 +46,8 @@ safely. errata does that, and reuses error-report for everything else.
 ## Install
 
 ```bash
-moon add cp15695540483/errata
-moon add marianoguerra/error-report
+moon add cp15695540483/errata@0.5.3
+moon add marianoguerra/error-report@0.1.2
 ```
 
 The second dependency is required because the library API takes `@error-report.Fix`

@@ -7,7 +7,7 @@ that is the point of this file.
 
 | Package | Version | License | What errata uses |
 | --- | --- | --- | --- |
-| `marianoguerra/error-report` | 0.1.2 | Apache-2.0 | `Report`, `Label`, `Span`, `Source`, `Sources`, `Fix`, and all rendering (`render_string`, `rich`, `short`, `json`), including display width, tab expansion and CJK alignment |
+| [`marianoguerra/error-report`](https://github.com/marianoguerra/shrubbery-mb) | 0.1.2 | Apache-2.0 | `Report`, `Label`, `Span`, `Source`, `Sources`, `Fix`, and all rendering (`render_string`, `rich`, `short`, `json`), including display width, tab expansion and CJK alignment |
 
 It is declared in `moon.mod` and imported, not copied. Nothing from it lives in
 this repository.

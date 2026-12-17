@@ -65,6 +65,6 @@ normally applied to (kilobytes) are dominated by process start instead.
 
 - Fixpoint loop: after applying, re-collect diagnostics and apply again until
   the set is empty.
-- Report set: sort, dedupe, group by file, summary counts, exit-code policy.
+- Exit-code policy: a distinct process status per applied / unchanged / refused outcome. (Sort, dedupe, group and summary counts are implemented.)
 - JSON manifest in addition to the tab-separated one.
 
