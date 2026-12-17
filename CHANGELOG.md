@@ -2,6 +2,18 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## 0.5.4
+
+### Fixed
+
+- `errata --help` lists the `snapshot <path>` command in the usage commands section.
+
+### Changed
+
+- README: mark sort, dedupe, group and summary counts as implemented; keep the per-outcome exit-code policy listed as not implemented; pin the dependency versions in the Install snippet; document the three CI targets (wasm-gc, js, native).
+- `docs/PORTING.md`: link the `marianoguerra/error-report` source repository alongside its version, licence and used scope.
+- `docs/TEST-MATRIX.md`: refresh the white-box test total (65) and the per-function reference counts.
+
 ## 0.5.3
 
 ### Changed

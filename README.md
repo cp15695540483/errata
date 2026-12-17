@@ -46,7 +46,7 @@ safely. errata does that, and reuses error-report for everything else.
 ## Install
 
 ```bash
-moon add cp15695540483/errata@0.5.3
+moon add cp15695540483/errata@0.5.4
 moon add marianoguerra/error-report@0.1.2
 ```
 
@@ -89,7 +89,7 @@ refused: fixes 0 and 1 overlap
 
 ![demo](docs/demo.gif)
 
-The demo gif and the example output above are recorded against errata 0.5.3.
+The demo gif and the example output above are recorded against errata 0.5.4.
 
 A manifest is one fix per line, tab separated, with an optional fifth column:
 
