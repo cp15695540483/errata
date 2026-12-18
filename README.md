@@ -96,8 +96,9 @@ refused: fixes 0 and 1 overlap
 ![demo](docs/demo.gif)
 
 The demo gif is rendered from `tools/demo/commands.txt` by `python tools/make_demo.py`,
-against the transcript in `tools/demo/outputs.txt`; this recording was made from
-the CLI at commit `DEMO_SHA_PLACEHOLDER`, one commit after the preview/snapshot fix.
+against the transcript in `tools/demo/outputs.txt`; the recording was made with the
+CLI as of commit `519c9df`, the commit that made the preview check the manifest the
+same way a write run does.
 
 A manifest is one fix per line, tab separated, with an optional fifth column:
 

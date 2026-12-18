@@ -6,11 +6,11 @@ error[4014]: Expr Type Mismatch
   │         ╰─ Expr Type Mismatch
   ╰─
 %%%
---- demo.mbt
+--- examples/demo.mbt
 @@ -1,1 +1,1 @@
 -let y = x + 1
 +let y = y + 1
 
 1 applied, 0 refused, 0 failed
 %%%
-Total tests: 65, passed: 65, failed: 0.
+Total tests: 66, passed: 66, failed: 0.
