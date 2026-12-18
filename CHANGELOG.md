@@ -2,6 +2,34 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## Unreleased
+
+### Fixed
+
+- `errata fix <manifest>` without `--write` now runs the same pre-check as
+  `--write`: `first_refusal` is evaluated for every plan before the first line is
+  printed, so a stale snapshot is reported as
+  `refused <path>: the file changed since this fix set was produced` and
+  `0 applied, 1 refused, 0 failed` instead of a diff the write run would never
+  land. This restores what README and `docs/SAFETY.md` already claimed: repeated
+  runs report `unchanged` or `stale`, a file changed on disk is refused.
+- A target the run cannot read stops the run in both modes with
+  `0 applied, 0 refused, 0 failed`, so a preview no longer reports a partial
+  verdict for a manifest it could only half read.
+
+### Added
+
+- `examples/fixes.tsv` and `examples/demo.mbt`: a manifest that runs from a fresh
+  checkout, which is what the README preview command now points at.
+- `crates/fix/transaction_wbtest.mbt`: a white-box test for
+  `first_refusal` returning a `Stale` refusal with its plan index.
+
+### Changed
+
+- `tools/e2e.sh`: two dry-run assertions for the stale snapshot, one on a re-run
+  and one on a file edited outside the tool.
+- `docs/TEST-MATRIX.md`: white-box total 66, `first_refusal` 3, `snapshot_of` 12.
+
 ## 0.5.4
 
 ### Fixed

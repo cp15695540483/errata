@@ -213,6 +213,26 @@ check "snapshot refuses the re-run" "changed since this fix set was produced" "$
 check "snapshot refusal counts nothing applied" "0 applied, 1 refused, 0 failed" "$out"
 assert_file "snapshot keeps the file at one insertion" "aXbc" "$TMP/s.mbt"
 
+# 13b. the same snapshot is checked without --write. A preview must reach the same
+# verdict as a write run: a diff printed for a set the write run refuses promises
+# an edit that will never land, which is what README's re-run sentence describes.
+out=$(moon run cmd/errata -- fix "$TMP/s.tsv" 2>&1)
+check "a dry run refuses the stale set" "changed since this fix set was produced" "$out"
+check "a dry run counts the refusal" "0 applied, 1 refused, 0 failed" "$out"
+refute "a dry run prints no diff for a stale set" "@@ -1,1" "$out"
+assert_file "a dry run leaves the stale target alone" "aXbc" "$TMP/s.mbt"
+
+# 13c. a file edited outside the tool is stale in a dry run as well, so the check
+# does not depend on the previous run having been this tool's own write.
+printf "edited by hand\n" > "$TMP/s2.mbt"
+snap2=$(moon run cmd/errata -- snapshot "$TMP/s2.mbt" 2>&1 | tail -1)
+printf "%s\t0\t1\tE\t%s\n" "$TMP/s2.mbt" "$snap2" > "$TMP/s2.tsv"
+printf "changed by hand\n" > "$TMP/s2.mbt"
+out=$(moon run cmd/errata -- fix "$TMP/s2.tsv" 2>&1)
+check "a hand-edited target is stale in a dry run" "changed since this fix set was produced" "$out"
+refute "a hand-edited target gets no diff" "@@ -1,1" "$out"
+assert_file "a hand-edited target keeps its bytes" "changed by hand" "$TMP/s2.mbt"
+
 # 13. a write failure is counted separately from a refusal. The failure is
 # forced by occupying the backup path with a directory instead of with a
 # permission bit: that fails for every user, so the count is exercised even on a

@@ -70,11 +70,17 @@ Render one compiler record the toolchain prints:
 moon run cmd/errata -- render '{"level":"error","error_code":4014,"loc":"1:9-1:10","message":"Expr Type Mismatch"}' 'let y = x + 1'
 ```
 
-Preview a fix set (no write):
+Preview a fix set (no write). The manifest in `examples/` points at
+`examples/demo.mbt`, so this runs from a fresh checkout:
 
 ```bash
-moon run cmd/errata -- fix fixes.tsv
+moon run cmd/errata -- fix examples/fixes.tsv
 ```
+
+A preview reaches the same verdict as a write run: a set whose file has changed
+since it was produced is reported as
+`refused <path>: the file changed since this fix set was produced`, not printed
+as a diff that a write run would then refuse.
 
 The bundled example shows both outcomes of the application layer:
 
@@ -89,7 +95,9 @@ refused: fixes 0 and 1 overlap
 
 ![demo](docs/demo.gif)
 
-The demo gif and the example output above are recorded against errata 0.5.4.
+The demo gif is rendered from `tools/demo/commands.txt` by `python tools/make_demo.py`,
+against the transcript in `tools/demo/outputs.txt`; this recording was made from
+the CLI at commit `DEMO_SHA_PLACEHOLDER`, one commit after the preview/snapshot fix.
 
 A manifest is one fix per line, tab separated, with an optional fifth column:
 

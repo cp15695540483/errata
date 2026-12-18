@@ -25,18 +25,18 @@ for f in crates/fix/*.mbt crates/moonc/*.mbt; do grep -h "^pub fn " "$f"; done \
 | `describe` | 3 | yes |
 | `diff` | 13 | yes |
 | `field` | 6 | yes |
-| `first_refusal` | 1 | yes |
+| `first_refusal` | 3 | yes |
 | `group` | 6 | yes |
 | `parse` | 13 | yes |
 | `parse_manifest` | 12 | yes |
 | `range_of_loc` | 4 | yes |
 | `render_line` | 3 | yes |
-| `snapshot_of` | 11 | yes |
+| `snapshot_of` | 12 | yes |
 | `sorted` | 3 | yes |
 | `summary` | 2 | yes |
 | `unique_count` | 4 | yes |
 | `verify` | 2 | yes |
 
-Total white-box tests: 65 (wasm-gc, js and native; the same count passes on each target).
+Total white-box tests: 66 (wasm-gc, js and native; the same count passes on each target).
 
 Every public function is named in at least one test.

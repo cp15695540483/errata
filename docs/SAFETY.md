@@ -122,7 +122,9 @@ ranges only; it does not know whether two edits make sense together.
 
 ### Mechanism
 
-The transaction has two phases. In the check phase, `first_refusal` runs `check`
+The transaction has two phases, and the check phase runs whether or not
+`--write` is passed, so a preview reaches the same verdict as a write run. In
+the check phase, `first_refusal` runs `check`
 on every text and compares every snapshot, so a refused plan stops the run before
 any file is touched. In the write phase, the CLI writes files one at a time through `write_text_safe`,
 which copies each file's previous bytes to a sibling `.errata-backup` file before
@@ -133,10 +135,13 @@ file and never touches the disk.
 
 ### User flow
 
-1. The CLI reads every file the manifest names.
-2. `first_refusal` dry-checks every fix set and every snapshot.
-3. On a failing index the CLI prints the path and the reason and returns
-   without writing.
+1. The CLI reads every file the manifest names. A file it cannot read stops the
+   run with `0 applied, 0 refused, 0 failed`, so no verdict is reported on half
+   a manifest.
+2. `first_refusal` dry-checks every fix set and every snapshot, in a preview as
+   well as in a write run.
+3. On a failing index the CLI prints the path and the reason and returns without
+   printing a diff and without writing.
 4. Otherwise it applies each plan and writes it, remembering the previous text.
 5. If a write fails, it restores the files already written, prints
    `cannot write <path>`, and reports how many files were rolled back.

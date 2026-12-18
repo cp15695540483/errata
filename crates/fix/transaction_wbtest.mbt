@@ -64,6 +64,25 @@ test "a matching snapshot applies and returns the new text" {
 }
 
 ///|
+test "first_refusal reports a stale snapshot with its index" {
+  // The CLI pre-flights every plan in a dry run as well as in a write run, so
+  // this verdict is what a preview prints: a plan whose snapshot no longer
+  // matches comes back as Stale with its own index and is never previewed as an
+  // edit.
+  let plans = [
+    plan("a.mbt", 0, 1, "X"),
+    plan_with_snapshot("b.mbt", 0, 1, "Y", snapshot_of("old")),
+  ]
+  match first_refusal(plans, ["abc", "new-content"]) {
+    Some((bad, reason)) => {
+      assert_eq(bad, 1)
+      assert_eq(reason is Stale(_), true)
+    }
+    None => assert_eq("a stale snapshot must refuse", "applied")
+  }
+}
+
+///|
 test "a valid transaction applies every file" {
   let plans = [plan("a", 0, 1, "A"), plan("b", 0, 1, "B")]
   let texts = ["x", "y"]

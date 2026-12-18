@@ -92,7 +92,8 @@ fn run_snapshot(path : String) -> Unit {
 
 ///|
 /// Apply the manifest in dry-run mode, printing a diff per file, or write the
-/// result when `--write` is present.
+/// result when `--write` is present. Both modes pre-check every plan first, so
+/// the verdict — including a stale snapshot — does not depend on `--write`.
 fn run_fix(manifest_path : String, write : Bool) -> Unit {
   let text = match read_text(manifest_path) {
     Some(v) => v
@@ -106,61 +107,54 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
     println("no fixes in " + manifest_path)
     return
   }
-  // A write run is a transaction: every file must be readable and every fix set
-  // must pass before a single byte is written, so a refused set leaves the whole
-  // run untouched instead of landing whichever files happened to come first.
+  // Both modes read every target and pre-check every plan before printing
+  // anything. A run is a transaction in the same sense whether or not `--write`
+  // was passed: the fifth manifest column is a claim about the file's content,
+  // so a preview that ignored it would print a diff the write run then refuses.
+  // A file that cannot be read stops the run here, which also keeps `texts[i]`
+  // aligned with `plans[i]` instead of reporting a verdict on half a manifest.
   let texts : Array[String] = []
-  if write {
-    let mut read_failed = false
-    for i = 0; i < plans.length(); i = i + 1 {
-      match read_text(plans[i].path) {
-        Some(v) => texts.push(v)
-        None => {
-          println("cannot read " + plans[i].path + " (missing or not UTF-8)")
-          read_failed = true
-        }
+  let mut read_failed = false
+  for i = 0; i < plans.length(); i = i + 1 {
+    match read_text(plans[i].path) {
+      Some(v) => texts.push(v)
+      None => {
+        println("cannot read " + plans[i].path + " (missing or not UTF-8)")
+        read_failed = true
       }
     }
-    if read_failed {
-      println("0 applied, 0 refused, 0 failed")
+  }
+  if read_failed {
+    println("0 applied, 0 refused, 0 failed")
+    return
+  }
+  // A plan may name the hash of the file it was produced against. `first_refusal`
+  // checks that snapshot with the fix set, and returns the reason with the
+  // index, so this path never runs `check` a second time and never unwraps a
+  // `None` when the only problem is a stale file. It runs outside the `--write`
+  // branch because a refusal is the same verdict either way: a stale set is
+  // reported as refused, never as a diff that would not land.
+  match @fix.first_refusal(plans, texts) {
+    Some((bad, reason)) => {
+      let detail = match reason {
+        @fix.Stale(_) => "the file changed since this fix set was produced"
+        _ => @fix.describe(reason)
+      }
+      println("refused " + plans[bad].path + ": " + detail)
+      println("0 applied, 1 refused, 0 failed")
       return
     }
-    // A plan may name the hash of the file it was produced against. `first_refusal`
-    // checks that snapshot with the fix set, and returns the reason with the
-    // index, so this path never runs `check` a second time and never unwraps a
-    // `None` when the only problem is a stale file.
-    match @fix.first_refusal(plans, texts) {
-      Some((bad, reason)) => {
-        let detail = match reason {
-          @fix.Stale(_) => "the file changed since this fix set was produced"
-          _ => @fix.describe(reason)
-        }
-        println("refused " + plans[bad].path + ": " + detail)
-        println("0 applied, 1 refused, 0 failed")
-        return
-      }
-      None => ()
-    }
+    None => ()
   }
   let mut applied = 0
   let mut refused = 0
-  // In a write run, `texts[i]` is the pre-checked original of `plans[i]`, so it
-  // is both the source to apply against and the text to restore on rollback.
+  // `texts[i]` is the pre-checked original of `plans[i]`, so it is both the
+  // source to apply against and the text to restore on rollback.
   let written : Array[(String, String)] = []
   let mut failed_path : String? = None
   for i = 0; i < plans.length(); i = i + 1 {
     let plan = plans[i]
-    let source = if write {
-      texts[i]
-    } else {
-      match read_text(plan.path) {
-        Some(v) => v
-        None => {
-          println("cannot read " + plan.path)
-          continue
-        }
-      }
-    }
+    let source = texts[i]
     match @fix.apply(source, plan.fixes) {
       Applied(next) =>
         if next == source {
@@ -180,6 +174,9 @@ fn run_fix(manifest_path : String, write : Bool) -> Unit {
           println(@fix.diff(source, next))
         }
       Refused(reason) => {
+        // `first_refusal` already ran `check` on every plan, so this branch is
+        // unreachable today. It stays so a future divergence between the two
+        // functions reports a refusal instead of printing a diff for it.
         refused = refused + 1
         println("refused " + plan.path + ": " + @fix.describe(reason))
       }
