@@ -344,3 +344,23 @@ error[4014]: Expr Type Mismatch
 | 录屏与 commit 一致 | 已提供（第 9 节） |
 | 报名表回执、赛事群加入记录 | 待补：缺报名表提交回执与群加入记录，应补截图/链接并注明日期（第 10 节） |
 | 本机 native 构建/测试 | 待补：本机缺 MSVC，应补 CI `check (native)` 作业（已提供，见第 4 节） |
+
+## 12. 本文件所在提交的 CI
+
+- 本文件首次随提交 `d05f83091a7b234da60e6c705a519255d7446bc4`（第 65 条，
+  `docs: index the 0.5.5 delivery evidence`，2026-12-19 21:16:27 +0800）推送。
+- 该提交的 CI 运行：https://github.com/cp15695540483/errata/actions/runs/50491881999
+  结论 `success`，四个作业全部 success：
+  - check (wasm-gc)：`Total tests: 66, passed: 66, failed: 0.`
+    （.../runs/50491881999/job/155796083951）
+  - check (js)：`Total tests: 66, passed: 66, failed: 0.`
+    （.../runs/50491881999/job/155796083971）
+  - check (native)：`Total tests: 66, passed: 66, failed: 0.`
+    （.../runs/50491881999/job/155796083695）
+  - e2e：`48 passed, 0 failed, 0 skipped (48 assertions)`
+    （.../runs/50491881999/job/155796248953）
+- 本节由第 66 条提交补写，只改本节文字；该提交同样触发一次运行，四作业 success
+  （`gh run list --branch main --limit 1` 可查）。最终 HEAD 即第 66 条提交
+  （`git rev-parse HEAD`），其树与第 65 条只差本节这段文字。
+- 最终发布内容仍是 `1283cc0` 与 tag `v0.5.5`；第 65、66 条提交只新增本文件与本节，
+  不改变库、CLI 或测试。
