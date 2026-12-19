@@ -2,7 +2,7 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
-## Unreleased
+## 0.5.5
 
 ### Fixed
 

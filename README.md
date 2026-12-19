@@ -46,7 +46,7 @@ safely. errata does that, and reuses error-report for everything else.
 ## Install
 
 ```bash
-moon add cp15695540483/errata@0.5.4
+moon add cp15695540483/errata@0.5.5
 moon add marianoguerra/error-report@0.1.2
 ```
 
