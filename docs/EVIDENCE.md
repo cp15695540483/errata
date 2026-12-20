@@ -16,8 +16,8 @@
 | 项目 | 申报书快照 | 当前仓库 | 证据 |
 | --- | --- | --- | --- |
 | 版本号 | “随 @0.5.3 交付” | `moon.mod` 为 0.5.5；mooncakes 最新 0.5.5 | `moon.mod:3`；第 3 节 |
-| HEAD | `da7e595` | 测量时 `971dd53c`（2026-12-20 19:03:24 +0800）；本证据提交把 HEAD 推进到 `d575a44` | `docs/evidence/git-log-iso.txt` 首行为 `971dd53c`；`d575a44` 只改文档与示例，见第 4 节 |
-| 提交总数 | 61 | **67**（`971dd53c`）；本证据提交后为 **68** | `docs/evidence/commit-count.txt`（`git rev-list --count 971dd53c`） |
+| HEAD | `da7e595` | 代码 HEAD `bb255ff`（70 条，2026-12-20）；其后只有文档提交 | `docs/evidence/git-log-iso.txt`；`bb255ff` 是最后一条改源码以外的收尾提交 |
+| 提交总数 | 61 | **70**（`bb255ff`） | `docs/evidence/commit-count.txt`；`git rev-list --count bb255ff` = 70 |
 | tag | 无 v0.5.3 | `v0.5.3`→`b97c74b`、`v0.5.4`→`da7e595`、`v0.5.5`→`1283cc0` | 本节下文 |
 | 白盒测试 | 65 passed | 66 passed（三目标） | 第 5 节 |
 | 烟测 | 41 passed | 48 assertions | 第 5 节 |
@@ -90,6 +90,25 @@
 排除项固定为 `.gitignore`、`.github/**`，打包附加项为 `trace.json`。0.5.3/0.5.4 的
 `moon.mod` 只有 `\r\n` 与 `\n` 的差别（486 字节 vs 468 字节），除此之外没有差异。
 
+### 0.5.5 之后的六个提交不改源码（0.5.6 未发布）
+
+0.5.5 包对应 `1283cc0`。其后的 `d05f830`、`057c2ee`、`971dd53c`、`d575a44`、`a3595c1`、
+`bb255ff` 只改 README、`docs/`、`examples/`、`tools/` 与 `.gitattributes`，`crates/` 与
+`cmd/` 未动。用同一个脚本把 0.5.5 包与当前代码 HEAD 再比一次：
+
+- 命令：`python tools/compare_package.py --commit HEAD --package <0.5.5 包目录>`
+- 输出：`docs/evidence/package-0.5.5-vs-HEAD.txt`
+  - 共同文件 47：42 个逐字节相同，5 个不同，全部是 `README.md`、
+    `docs/DEPENDENCIES.md`、`docs/demo.gif`、`tools/demo/commands.txt`、
+    `tools/demo/outputs.txt`；
+  - **`crates/` + `cmd/` 共 23 个文件，逐个 SHA-256 与 HEAD 相同，差异 0**；
+  - `docs/EVIDENCE.md`、`docs/DEVLOG.md`、`docs/evidence/**`、`.gitattributes` 是包里
+    没有的新增文件。
+- 结论：已发布的 0.5.5 包中库与 CLI 源码等于当前 HEAD；落后的是包内 `README.md`。
+- 0.5.6 **没有发布**。发布需要改 `moon.mod` 版本、跑发布流程并取得账号授权，本轮没有做，
+  也不把“准备发布”写成“已发布”。0.5.5 的 README 与当前 HEAD 的差异属于文档差异，
+  由本节记录，不改写已发布包。
+
 ## 4. CI
 
 | run | commit | 时间（UTC） | 结论 | 四作业 |
@@ -128,15 +147,21 @@
 - 本机没有 MSVC，`native` 只在 CI 与第 10 节的 Linux 云主机上跑；上面最后一行是如实记录
   的失败输出，不是“已验证”。
 
-## 6. 三个场景（当前 HEAD 实测）
+## 6. 三个场景（在 HEAD `bb255ff` 重跑，2026-12-20）
 
 每个场景的完整日志（含输入、命令、退出码、输出）：
 
-| 场景 | 日志 |
-| --- | --- |
-| 1 linter 自动修复 | `docs/evidence/scenario-1-linter.txt` |
-| 2 CI 修复机器人（dry-run / `--write` / unchanged / stale） | `docs/evidence/scenario-2-ci-bot.txt` |
-| 3 批量迁移 + 失败回滚 | `docs/evidence/scenario-3-migration.txt` |
+| 场景 | 首次记录（`971dd53c`） | 本次 HEAD 重跑（`bb255ff`） |
+| --- | --- | --- |
+| 1 linter 自动修复 | `docs/evidence/scenario-1-linter.txt` | 同左（本轮再次实跑，输出一致） |
+| 2 CI 修复机器人（dry-run / `--write` / unchanged / stale） | `docs/evidence/scenario-2-ci-bot.txt` | `docs/evidence/scenario-2-ci-bot-head.txt` |
+| 3 批量迁移 + 失败回滚 | `docs/evidence/scenario-3-migration.txt` | `docs/evidence/scenario-3-migration-head.txt` |
+
+场景 2、3 的本次重跑把仓库工作树复制到仓库外的临时目录执行，fixtures 从仓库按字节
+复制（`demo.mbt` 14 字节 LF、`mig/b.mbt` 32 字节 LF），没有用 `git checkout --` 覆盖
+工作区；日志首行写明 HEAD `bb255ff` 与日期。三次运行的共同结果：
+`1 applied` / `unchanged` / `refused ... changed since this fix set was produced` /
+`2 applied` / `0 applied, 0 refused, 1 failed (rolled back 1 file(s))`，退出码均为 0。
 
 关键输出：
 
@@ -201,11 +226,18 @@ cannot write examples/vignette/rollback/q.mbt
 - 生成前逐条重跑并比对输出：`docs/evidence/demo.txt`（含退出码）。旧版 `519c9df` 的录像
   已被本次替换，仓库内不再保留旧录像。
 
-## 9. 报名与群记录
+## 9. 报名与群记录（待补，未提供）
 
-待补：缺报名表（飞书问卷）提交回执与赛事微信群加入记录。本机与仓库中没有任何带时间戳的
-回执截图或群成员截图，本文件不伪造、不声称已提供，也没有把截图塞进申报书。应补：
-带提交时间的回执截图（保存到 `docs/submission/` 并在 README 链接）与群成员列表截图。
+- 目录：`docs/submission/`，说明见 `docs/submission/README.md`。**该目录当前只有说明文件，
+  没有任何截图**；本机与仓库里都找不到带时间戳的报名回执或群成员截图。
+- 需要的文件（由参赛者本人补齐）：
+  - `feishu-submission-receipt.png`：飞书问卷提交成功页，含提交时间与项目名；
+  - `wechat-group-join.png`：赛事群成员列表，能看到本人昵称与群名（群昵称应为 GitHub ID）；
+  - `submission-record.md`：拍摄/导出日期、文件名与一句话说明。
+- 个人信息风险：截图可能含姓名、手机号、微信号。公开仓库入库前必须打码；无法公开的，
+  只在本节写文件名与日期并注明“仅线下提供”，不上传原图。
+- 留痕：该缺口已开 issue https://github.com/cp15695540483/errata/issues/2
+  （2026-12-20T14:21:04Z）。补齐前本节保持“待补”，申报书与 README 都不写“已提供”。
 
 ## 10. 干净环境复现（Linux 云主机）
 
@@ -223,8 +255,9 @@ cannot write examples/vignette/rollback/q.mbt
 
 - `docs/DEVLOG.md`：按日期记录每次提交、当时的决策与验证命令；0.5.3/0.5.4/0.5.5 三个 tag
   的补打与发布时间证明也写在其中。
-- 提交集中在 2026-11-15 至 2026-12-20 的 16 个日期；Issues 1 条（已关闭）、PR 0 条。
-  后续修复按 issue → PR 走，不重写历史。
+- 提交集中在 2026-11-15 至 2026-12-20 的 16 个日期；Issues 2 条（1 关闭、1 开启）、
+  PR 0 条。本轮起把缺口写成 issue（如 #2），修复提交引用 issue 编号，不拆空提交、不补写
+  历史。
 - 本文件首次随提交 `d575a44fc9a963ff73ff9c2b6c5d7d41067930c8` 入库；该提交的 CI：
   https://github.com/cp15695540483/errata/actions/runs/50624964892，结论 success
   （check (native)/(js)/(wasm-gc)、e2e 四个作业均 success），原始 JSON 为
@@ -244,9 +277,11 @@ cannot write examples/vignette/rollback/q.mbt
 | 8 | CI 证据 | 已提供：`50061169098` 与 `50616796697` 的 JSON（第 4 节） |
 | 9 | 干净环境复现 | 已提供：Linux 云主机日志（第 10 节）；首次依赖解析失败也已记录 |
 | 10 | 演示材料 | 已重录并标注日期与 commit（第 8 节） |
-| 11 | 过程记录 | 已提供 `docs/DEVLOG.md`；Issues 1 / PR 0 如实记录 |
+| 11 | 过程记录 | 已提供 `docs/DEVLOG.md`；Issues 2（1 关闭、1 开启）/ PR 0 如实记录；缺口走 issue #2 |
 | 12 | 来源披露 | 已提供：README 链接两份文档 + 四要素表（第 7 节） |
-| 13 | 仍未补齐项 | 仅第 5 项（报名/群记录）；其余均有可点开证据 |
+| 13 | 仍未补齐项 | 报名/群记录（第 9 节）、0.5.6 未发布（第 3 节）、官网逐栏人工核对（第 14 节） |
+| 14 | 0.5.5 包与 HEAD 源码一致 | 已提供：`docs/evidence/package-0.5.5-vs-HEAD.txt`（`crates/`+`cmd/` 23 个文件 0 差异） |
+| 15 | 官网必读核对 | 部分：正文已抓取并登记差异，逐栏人工核对未完成（第 14 节） |
 
 ## 13. 状态总表
 
@@ -262,5 +297,21 @@ cannot write examples/vignette/rollback/q.mbt
 | 来源披露四项与许可 | 已提供：第 7 节 |
 | 演示 | 已提供：第 8 节 |
 | 干净环境 | 已提供：第 10 节 |
-| 报名表回执、群加入记录 | 待补：第 9 节 |
+| 0.5.5 包与 HEAD 的 `crates/`+`cmd/` | 已提供：第 3 节后端表 |
+| 官网必读核对 | 部分：第 14 节，未写“已核对” |
+| 报名表回执、群加入记录 | 待补：第 9 节，issue #2 |
 | Windows 本机 native 构建 | 待补：本机缺 MSVC；native 由 CI 与 Linux 云主机覆盖（第 4、10 节） |
+| 0.5.6 | 未发布：第 3 节已写明 |
+
+## 14. 官网必读信息核对（部分）
+
+- 页面：https://moonbitlang.github.io/Hackathon2026/，本次 `web_fetch` 取到前端渲染后的
+  正文（此前只拿到 HTML 壳）；抓取时间 2026-12-20。完整记录见
+  `docs/evidence/official-site-check.md`。
+- 与《MoonBit 黑客松大赛章程》的**口径差异**：
+  - 完成支持金额：官网 500 元（总价值 800 元），章程第 231、264 行写 350 元；
+  - 群昵称：官网要求改为 GitHub ID，章程第 113 行只要求加入通知群；
+- 处理：按用户要求**以章程原文为准**，申报材料不引用具体奖励金额；群昵称按更严的官网
+  要求执行，但截图仍待补。
+- 状态：**未完成逐栏人工核对**，本文件不写“已核对”。报名/验收截止时间官网只写“以官方
+  通知为准”，没有可核对的日期。
