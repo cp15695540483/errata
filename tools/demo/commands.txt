@@ -1,3 +1,3 @@
-moon run cmd/errata -- render <record> <source>
 moon run cmd/errata -- fix examples/fixes.tsv
+moon run cmd/errata -- fix examples/fixes.tsv --write
 moon test --deny-warn

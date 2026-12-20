@@ -1,0 +1,4 @@
+# The manifests under examples/ address files by byte offset and by a hash of
+# the exact bytes. A checkout that rewrites LF to CRLF shifts every offset after
+# the first newline, so git must hand these files over untouched.
+examples/** -text

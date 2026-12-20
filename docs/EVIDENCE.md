@@ -1,187 +1,139 @@
 # 交付说明与证据索引
 
-本文件是 0.5.5 交付新增的索引，**不改动申报书原文**。凡申报书与本文件不一致处，
-以本文件的实测输出为准，并逐条说明差异。所有命令都在仓库根目录执行；本地时间
-为 +0800，CI 日志为 UTC。文中路径均为仓库相对路径。
+## 0. 本文件的定位
 
-## 1. 最终版本与提交
+- **申报书仍是验收基准**：《errata 申报书 .md》原文未改动，判断“是否达标”以它为准。
+- 本文件只做两件事：记录 **0.5.3 → 0.5.5** 期间申报书快照与实际交付的差异；给出每条
+  差异可点开的证据（文件路径、链接、SHA、退出码、实测输出）。
+- 本文件不写“已验证 / 已通过”这类结论词。凡是没拿到实际输出的，一律写“待补”，
+  并在第 12 节汇总。所有命令均在仓库根目录执行，本地时间 +0800，CI 为 UTC。
 
-| 项目 | 值 |
-| --- | --- |
-| 交付版本 | 0.5.5 |
-| 版本声明 | `moon.mod:3` `version = "0.5.5"` |
-| 变更日志 | `CHANGELOG.md:5` `## 0.5.5` |
-| 安装命令 | `README.md:50` `moon add cp15695540483/errata@0.5.5` |
-| 最终发布提交 | `1283cc0031adb8a4a0f98320137b7265a015d383`（`release: 0.5.5`，2026-12-19 20:42:29 +0800） |
-| 最终 tag | `v0.5.5`（annotated，tag 对象 `ed089397e2150a69adb04552baa972c20db9ddb8`，2026-12-19 21:10:59 +0800）→ 指向 `1283cc0` |
-| 提交总数 | 64（截至 `1283cc0`，`git rev-list --count 1283cc0`）；本文件加入后 65；第 12 节的 CI 回填提交后 66；场景夹具提交后 67（最终 HEAD） |
-| 分支 / 远程 | `main` / https://github.com/cp15695540483/errata |
-| 提交作者 | 全部提交为 `errata <cp15695540483@users.noreply.github.com>` |
+## 1. 版本与提交基线
 
-### tag 是事后补打的
+申报书写的基线（2026-12-17 快照）：`HEAD da7e595`、61 条提交、随 `@0.5.3` 交付、
+`0.5.4` 尚未发布。仓库当前状态与之逐项对照：
 
-- `v0.5.4` 的 tagger 时间为 **2026-12-18 22:59:08 +0800**，晚于它的发布提交
-  `da7e595`（2026-12-17 21:12:36 +0800），也晚于 0.5.4 的发布时刻
-  （2026-12-17T13:54:23Z，即 2026-12-17 21:54:23 +0800）。
-- `v0.5.5` 的 tagger 时间为 **2026-12-19 21:10:59 +0800**，晚于它的发布提交
-  `1283cc0`（2026-12-19 20:42:29 +0800），也晚于 0.5.5 的发布时刻
-  （2026-12-19T12:51:49Z，即 2026-12-19 20:51:49 +0800）。
-- 两个 tag 都不是发布当时的原始标签，而是之后补打并推送的；tag 指向的提交与
-  已发布包的内容一致（见第 3 节的逐文件核对）。
-
-## 2. 申报书快照与最终版的差异
-
-| 项目 | 申报书快照 | 最终交付 | 差异原因 |
+| 项目 | 申报书快照 | 当前仓库 | 证据 |
 | --- | --- | --- | --- |
-| HEAD | `da7e595` | `1283cc0`（发布提交）+ 本证据提交 | 0.5.4 之后的两次 CLI/文档提交与 0.5.5 版本提交 |
-| 提交总数 | 61 | 64（截至 `1283cc0`） | `da7e595` 实测为 61 条，申报书数字当时准确；其后 `519c9df`、`7ccc486`、`1283cc0` 各 +1 |
-| 交付版本 | "随 `@0.5.3` 交付"、"`0.5.4` 尚未发布" | 0.5.5 已发布 | 0.5.3 之后已发布 0.5.4、0.5.5；0.5.4 只改 CLI 帮助文本与文档 |
-| 白盒测试 | 65 passed | 66 passed（wasm-gc / js / native） | `519c9df` 新增 1 条白盒测试（`crates/fix/transaction_wbtest.mbt`，`first_refusal` 的 stale 分支） |
-| 烟测 | 41 passed | 48 passed（48 assertions） | `519c9df` 扩充 `tools/e2e.sh` 的 dry-run 快照断言 |
-| CI run | `50061169098`（`da7e595`） | `50491345830`（`1283cc0`） | 见第 4 节 |
-| mooncakes | `@0.5.3` | `@0.5.5` | 见第 3 节 |
+| 版本号 | “随 @0.5.3 交付” | `moon.mod` 为 0.5.5；mooncakes 最新 0.5.5 | `moon.mod:3`；第 3 节 |
+| HEAD | `da7e595` | `971dd53c`（2026-12-20 19:03:24 +0800） | `docs/evidence/git-log-iso.txt` 首行 |
+| 提交总数 | 61 | **67** | `docs/evidence/commit-count.txt`（`git rev-list --count HEAD`） |
+| tag | 无 v0.5.3 | `v0.5.3`→`b97c74b`、`v0.5.4`→`da7e595`、`v0.5.5`→`1283cc0` | 本节下文 |
+| 白盒测试 | 65 passed | 66 passed（三目标） | 第 5 节 |
+| 烟测 | 41 passed | 48 assertions | 第 5 节 |
+| CI | run `50061169098` | 该 run 结论 success；另有 `50616796697`（`971dd53c`） | 第 4 节 |
 
-申报书场景 2（"默认 dry-run 打印 diff，`--write` 才落盘，重复运行报 `unchanged` 或
-`stale`"）在原快照提交上并不成立：dry-run 当时不校验清单第五列快照。该缺陷由
-`519c9df`（2026-12-18 22:58:05 +0800，`fix: check the manifest snapshot before
-printing a preview`）修复，并在 0.5.5 中首次发布。第 6 节是修复后的复跑记录。
+`da7e595` 实测就是 61 条（`git rev-list --count da7e595` = 61），申报书数字在快照时刻
+准确；其后 `519c9df`、`7ccc486`、`1283cc0`、`d05f830`、`057c2ee`、`971dd53c` 各 +1。
 
-## 3. mooncakes 发布
+### v0.5.3 的基线提交与补打 tag
 
-### 0.5.5
+- `git log -S'version = "0.5.3"'` 只命中 `b97c74b`（2026-12-08 18:49:54 +0800）与
+  `da7e595`（改成 0.5.4）。`bd78119` 仍是 0.5.3，因此 0.5.3 的发布内容对应 `b97c74b`。
+  直接依据：0.5.3 的包与 `b97c74b` 逐文件一致（第 3 节），与 `bd78119` 有 6 个文件不同。
+- 仓库原先只有 `v0.5.4`、`v0.5.5`，没有 `v0.5.3`。申报书所称“随 @0.5.3 交付”对应的
+  提交当时未打 tag。
+- 2026-12-20 20:13:41 +0800 补打 annotated tag `v0.5.3`（tag 对象 `6a26020`）指向
+  `b97c74b`。这是**事后标注**，不是发布当时打的；tag message 里写明了这一点。
+- 若把 v0.5.3 指向 `da7e595` 会与“该提交 `moon.mod` 已是 0.5.4”自相矛盾，故没有这么做。
 
-| 项目 | 值 |
-| --- | --- |
-| 包页面 | https://mooncakes.io/docs/cp15695540483/errata@0.5.5 |
-| 版本 | `0.5.5`（`latest_version` = 0.5.5，`yanked` = false） |
-| 发布时间 | `2026-12-19T12:51:49.815631+00:00`（API `created_at`） |
-| checksum | `216f2a64511f3c57939dc9c633f1257fadaab6e3dc79daf0421f39fe1e6cbfb8` |
-| 构建状态 | `build_status` = `success` |
-| 元数据来源 | `GET https://mooncakes.io/api/v0/modules/cp15695540483/errata` |
+### 三个 tag 的补打时间与发布时刻
 
-包内容与 tag 的一致性核对（2026-12-19，Windows，moon 0.1.20261104）：
-
-1. 临时工程里 `moon add cp15695540483/errata@0.5.5`，取回包目录，共 48 个文件。
-2. 与 `1283cc0` 的 50 个跟踪文件逐文件比对 SHA-256：**47 个完全一致**。
-3. 包中没有的 3 个跟踪文件是打包排除项：`.gitignore`、
-   `.github/workflows/ci.yml`、`.github/actions/moonbit/action.yml`。
-4. 包中多出的 1 个文件是打包器生成的 `trace.json`，不是仓库内容。
-5. 结论：包内容 = `1283cc0` 的源码与文档树（打包排除与生成文件除外），与 tag
-   `v0.5.5` 指向的提交一致。
-
-### 0.5.4
-
-| 项目 | 值 |
-| --- | --- |
-| 包页面 | https://mooncakes.io/docs/cp15695540483/errata@0.5.4（HTTP 200，2026-12-19 复核） |
-| 版本 | `0.5.4` |
-| 发布时间 | `2026-12-17T13:54:23Z`（来源：项目提交过程记录） |
-| checksum | `56b9fda7…`（前缀，来源同上；mooncakes API 只对最新版返回完整 checksum，0.5.4 的完整值未独立复核） |
-| 内容 | 发布自提交 `da7e595`，**不含** `519c9df` 的 dry-run 快照预检修复 |
-
-0.5.3 的包页面保留在申报书中的引用：https://mooncakes.io/docs/cp15695540483/errata@0.5.3（HTTP 200）。
-
-## 4. CI 运行
-
-运行：https://github.com/cp15695540483/errata/actions/runs/50491345830
-（commit `1283cc0031adb8a4a0f98320137b7265a015d383`，触发方式 push，结论 `success`）
-
-| 作业 | 结论 | 日志摘录 | 作业链接 |
-| --- | --- | --- | --- |
-| check (wasm-gc) | success | `Total tests: 66, passed: 66, failed: 0.`（13:10:21Z） | .../runs/50491345830/job/155794461921 |
-| check (js) | success | `Total tests: 66, passed: 66, failed: 0.`（13:10:27Z） | .../runs/50491345830/job/155794462158 |
-| check (native) | success | `Total tests: 66, passed: 66, failed: 0.`（13:10:25Z） | .../runs/50491345830/job/155794462276 |
-| e2e | success | `48 passed, 0 failed, 0 skipped (48 assertions)`（13:10:54Z） | .../runs/50491345830/job/155794607176 |
-
-- 三个 check 作业依次执行 `moon check --target <t> --deny-warn`、
-  `moon build --target <t>`、`moon test --target <t> --deny-warn`。
-- CI 工具链：`moon 0.1.20261207 (454d7df 2026-12-07)`；本机为 `moon 0.1.20261104`。
-- 本文件是随 `1283cc0` 之后的纯文档提交加入的，不参与 check/build/test，
-  因此上述结论对最终交付的内容仍然成立；本文件所在提交的 CI 运行见第 12 节。
-
-## 5. 本地复测（0.5.5）
-
-环境：Windows 11，`moon 0.1.20261104 (940aa18 2026-11-04)`，Git Bash 5.3.15，
-清空 `_build` 后重跑。
-
-| 步骤 | 命令 | 退出码 | 实测输出 | 耗时 |
+| tag | 指向 | tagger 时间 | mooncakes 发布时间 | 事实 |
 | --- | --- | --- | --- | --- |
-| 白盒测试 | `moon test --target wasm-gc --deny-warn` | 0 | `Total tests: 66, passed: 66, failed: 0.` | 1.73s |
-| 白盒测试 | `moon test --target js --deny-warn` | 0 | `Total tests: 66, passed: 66, failed: 0.` | 1.78s |
-| 烟测 | `bash tools/e2e.sh` | 0 | `48 passed, 0 failed, 0 skipped (48 assertions)` | 13.33s |
-| 示例 | `moon run examples/autofix_demo` | 0 | `applied: let y = y + 1` / `refused: fixes 0 and 1 overlap` | 0.68s |
+| `v0.5.3` | `b97c74b` | 2026-12-20 20:13:41 +0800 | 2026-12-08T11:05:01Z（19:05:01 +0800） | tag 晚 12 天，补打 |
+| `v0.5.4` | `da7e595` | 2026-12-18 22:59:08 +0800 | 2026-12-17T13:54:23Z（21:54:23 +0800） | tag 晚约 25 小时，补打 |
+| `v0.5.5` | `1283cc0` | 2026-12-19 21:10:59 +0800 | 2026-12-19T12:51:49Z（20:51:49 +0800） | tag 晚约 19 分钟，补打 |
 
-本地未跑 native：本机没有 MSVC（`cl.exe` / `clang-cl.exe` 缺失），
-`moon build --target native` 会直接报缺 C 工具链；native 由 CI 的
-`check (native)` 作业覆盖（第 4 节，66/66）。
+发布时间来源是 mooncakes 页面内嵌的模块记录（`created_at` 字段），已逐版存成
+`docs/evidence/mooncakes-page-0.5.3.json`、`-0.5.4.json`、`-0.5.5.json`。
 
-## 6. 场景 2 复跑：dry-run、`--write`、重复运行
+## 2. 本地与远端 HEAD
 
-输入：`examples/fixes.tsv`（`examples/demo.mbt	8	1	y`），`examples/demo.mbt` 为
-`let y = x + 1`。
+- `dbe1dee`（2026-12-20 19:00:59 +0800）与 `971dd53c`（19:03:24 +0800）标题相同、
+  父提交同为 `057c2ee`、`git diff --stat` 为空，作者同为
+  `errata <cp15695540483@users.noreply.github.com>`；前者是本机重复提交，后者是远端 main。
+- 为避免再一次改写已推送历史，本地执行 `git reset --hard origin/main`，现本地 HEAD =
+  `971dd53cf1feab1c4cbffa31fd61c68a13242a8f`，`git status` 干净，`git rev-list --count` = 67。
+- 此前的 `git ls-remote` 凭据失败，原因是 `gh` 的活动账号不是 `cp15695540483`；
+  `gh auth switch --user cp15695540483` 之后 `git fetch`、`git ls-remote` 均成功。
+- 证据：第 1 节的日志文件与计数文件。
 
-1) dry-run，打印 diff，不落盘：
+## 3. mooncakes 发布（0.5.3 / 0.5.4 / 0.5.5）
 
-```
-$ moon run cmd/errata -- fix examples/fixes.tsv
---- examples/demo.mbt
-@@ -1,1 +1,1 @@
--let y = x + 1
-+let y = y + 1
+| 版本 | 页面 | 发布时间（UTC） | checksum | 对应提交 |
+| --- | --- | --- | --- | --- |
+| 0.5.3 | https://mooncakes.io/docs/cp15695540483/errata@0.5.3 | 2026-12-08T11:05:01.939036Z | `b8f3d1ca1ee4f719f2733256fa489638c2da4ed7e8b7314fd3db24d44d57410b` | `b97c74b` |
+| 0.5.4 | https://mooncakes.io/docs/cp15695540483/errata@0.5.4 | 2026-12-17T13:54:23.761096Z | `56b9fda74d0b0513efe9a217850995fafd5c66077b2e6c2558518309bcc07503` | `da7e595` |
+| 0.5.5 | https://mooncakes.io/docs/cp15695540483/errata@0.5.5 | 2026-12-19T12:51:49.815631Z | `216f2a64511f3c57939dc9c633f1257fadaab6e3dc79daf0421f39fe1e6cbfb8` | `1283cc0` |
 
+- 元数据来源：`https://mooncakes.io/api/v0/modules/cp15695540483/errata`（只返回最新版
+  元数据，存为 `docs/evidence/mooncakes-module.json`）；三个版本的 `created_at` 与
+  checksum 取自各自文档页内嵌记录，存为 `docs/evidence/mooncakes-page-0.5.x.json`，
+  汇总在 `docs/evidence/mooncakes-versions.txt`。
+- `build_status` = `success`，`yanked` = false。
 
-1 applied, 0 refused, 0 failed
-```
+### 包内容 vs 提交：逐文件 SHA-256
 
-2) `--write` 才落盘：
+脚本 `tools/compare_package.py` 用 `git ls-tree` + `git cat-file` 读提交里的原始字节
+（不用 `git archive`，因为本机 `core.autocrlf=true` 会把归档里的文本改成 CRLF，导致
+47 个文件全部报差异的假结果），再把下载到的包逐文件哈希比对。
 
-```
-$ moon run cmd/errata -- fix examples/fixes.tsv --write
-fixed examples/demo.mbt
-1 applied, 0 refused, 0 failed
-$ cat examples/demo.mbt
-let y = y + 1
-```
+| 版本 | 包文件数 | 共同文件 | 逐字节相同 | 仅 EOL 不同 | 内容不同 | 结果 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.5.3 vs `b97c74b` | 47 | 47 | 46 | 1（`moon.mod` CRLF） | 0 | MATCH |
+| 0.5.4 vs `da7e595` | 45 | 45 | 44 | 1（`moon.mod` CRLF） | 0 | MATCH |
+| 0.5.5 vs `1283cc0` | 48 | 47 | 47 | 0 | 0 | MATCH |
 
-3) 同一清单重复 dry-run：文件已含目标文本，报 `unchanged`：
+完整输出：`docs/evidence/package-0.5.3.txt`、`package-0.5.4.txt`、`package-0.5.5.txt`。
+排除项固定为 `.gitignore`、`.github/**`，打包附加项为 `trace.json`。0.5.3/0.5.4 的
+`moon.mod` 只有 `\r\n` 与 `\n` 的差别（486 字节 vs 468 字节），除此之外没有差异。
 
-```
-$ moon run cmd/errata -- fix examples/fixes.tsv
-unchanged examples/demo.mbt
-0 applied, 0 refused, 0 failed
-```
+## 4. CI
 
-4) 带第五列快照时，文件被外部改动则 dry-run 与 `--write` 给出同一拒绝，
-文件不动：
+| run | commit | 时间（UTC） | 结论 | 四作业 |
+| --- | --- | --- | --- | --- |
+| https://github.com/cp15695540483/errata/actions/runs/50061169098 | `da7e595` | 2026-12-17T13:13:32Z | success | check (native)/(js)/(wasm-gc)、e2e 全部 success |
+| https://github.com/cp15695540483/errata/actions/runs/50616796697 | `971dd53c` | 2026-12-20T11:03:28Z | success | 同上，全部 success |
 
-```
-$ moon run cmd/errata -- snapshot examples/demo.mbt
-28ed80cf37c678b5
-$ # 清单：examples/demo.mbt	8	1	y	28ed80cf37c678b5
-$ # 把 examples/demo.mbt 改成 let y = z + 1 之后：
-$ moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv
-refused examples/demo.mbt: the file changed since this fix set was produced
-0 applied, 1 refused, 0 failed
-$ moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv --write
-refused examples/demo.mbt: the file changed since this fix set was produced
-0 applied, 1 refused, 0 failed
-$ cat examples/demo.mbt
-let y = z + 1
-```
+- 两个 run 的 `status`/`conclusion`/`headSha` 与四个作业的逐步结果存为
+  `docs/evidence/ci-50061169098.json`、`docs/evidence/ci-50616796697.json`（`gh run view
+  --json status,conclusion,headSha,jobs`）。
+- 申报书引用的 `50061169098` 现在可访问，结论 success；`971dd53c` 的 run 是当前 HEAD 的
+  最新完整运行。
+- 本文件所在提交的 CI 运行：`<RUN_A_URL>`（见第 11 节回填）。
 
-结论：在 0.5.5 的 CLI 上，申报书场景 2 的三种行为（dry-run 打印 diff、`--write`
-落盘、重复运行报 `unchanged` 或 `stale`）逐条成立。测试清单 `examples/vignette/demo-snapshot.tsv` 随仓库提交（示例输入）。
+## 5. 测试计数
 
-## 7. 三个场景
+本机（Windows，`moon 0.1.20261104`，`_build` 已预热）：
 
-每个场景都在 `1283cc0` 的树上用真实文件跑过，输入已提交在 `examples/vignette/`，
-命令可原样复现；跑 `--write` 后如需重放，先 `git checkout -- examples/vignette` 恢复初始输入。
+| 命令 | 退出码 | 实测输出 | 耗时 | 原始日志 |
+| --- | --- | --- | --- | --- |
+| `moon check --deny-warn` | 0 | `Finished. moon: no work to do` | 0.21s | `docs/evidence/moon_check_--deny-warn.txt` |
+| `moon test --deny-warn` | 0 | `Total tests: 66, passed: 66, failed: 0.` | 0.37s | `moon_test_default.txt` |
+| `moon test --target wasm-gc --deny-warn` | 0 | 同上 | 0.32s | `moon_test_--target_wasm-gc.txt` |
+| `moon test --target js --deny-warn` | 0 | 同上 | 0.50s | `moon_test_--target_js.txt` |
+| `bash tools/e2e.sh` | 0 | `48 passed, 0 failed, 0 skipped (48 assertions)` | 11.49s | `bash_tools_e2e_sh.txt` |
+| `moon run examples/autofix_demo` | 0 | `applied: let y = y + 1` / `refused: fixes 0 and 1 overlap` | 0.25s | `moon_run_examples_autofix_demo.txt` |
+| `moon build --target native` | 255 | `Windows native backend requires MSVC Build Tools...` | 0.21s | `moon_build_--target_native.txt` |
 
-### 场景 1：linter 自动修复
+- 申报书写的 65 passed / 烟测 41 passed 对应 `da7e595` 快照；多出的 1 条白盒测试是
+  `519c9df` 新增的 stale 分支用例，烟测从 41 增到 48 是同一提交补充的 dry-run 快照断言。
+  也就是说这些数字对应**不同提交**，不是同一版本上的矛盾。
+- 本机没有 MSVC，`native` 只在 CI 与第 10 节的 Linux 云主机上跑；上面最后一行是如实记录
+  的失败输出，不是“已验证”。
 
-输入 `examples/vignette/linter/src.mbt` = `let total = old + 1`，linter 建议把
-第 12 字节起的 3 字节 `old` 换成 `new`，清单第五列写 `snapshot` 值
-`f1bc86a0dcbda1a2`。
+## 6. 三个场景（当前 HEAD 实测）
+
+每个场景的完整日志（含输入、命令、退出码、输出）：
+
+| 场景 | 日志 |
+| --- | --- |
+| 1 linter 自动修复 | `docs/evidence/scenario-1-linter.txt` |
+| 2 CI 修复机器人（dry-run / `--write` / unchanged / stale） | `docs/evidence/scenario-2-ci-bot.txt` |
+| 3 批量迁移 + 失败回滚 | `docs/evidence/scenario-3-migration.txt` |
+
+关键输出：
 
 ```
 $ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
@@ -190,186 +142,118 @@ $ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
 -let total = old + 1
 +let total = new + 1
 
-
 1 applied, 0 refused, 0 failed
-$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
-fixed examples/vignette/linter/src.mbt
-1 applied, 0 refused, 0 failed
-$ cat examples/vignette/linter/src.mbt
-let total = new + 1
+[exit 0]
 ```
 
-落地后同一清单再跑，因为文件已变而整组拒绝，不会按旧偏移改错位置：
-
 ```
-$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
-refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
-0 applied, 1 refused, 0 failed
-$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
-refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
-0 applied, 1 refused, 0 failed
-```
-
-锚文本（`AddressedFix.expected`）只在库 API 上暴露，清单没有锚列；锚的校验由白盒
-测试覆盖：
-
-```
-$ moon test --target wasm-gc --deny-warn -f "*anchor*"
-Total tests: 5, passed: 5, failed: 0.
-```
-
-对应 `crates/fix/addressed_wbtest.mbt:23`（锚仍匹配则接受）、`:29`（等长编辑改了锚
-文本则拒绝）。
-
-### 场景 2：CI 修复机器人
-
-即第 6 节：dry-run 打印 diff，`--write` 才落盘，重复运行报 `unchanged` / `stale`。
-
-### 场景 3：批量迁移
-
-输入两个文件：`examples/vignette/mig/a.mbt` = `let a = old + 1`，
-`examples/vignette/mig/b.mbt` = `let b = old + 1` + 换行 + `let c = old + 2`；清单
-三行，`b.mbt` 出现两次（第 8 与第 24 字节）。
-
-```
-$ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv
---- examples/vignette/mig/a.mbt
-@@ -1,1 +1,1 @@
--let a = old + 1
-+let a = new + 1
-
---- examples/vignette/mig/b.mbt
-@@ -1,2 +1,2 @@
--let b = old + 1
--let c = old + 2
-+let b = new + 1
-+let c = new + 2
-
-2 applied, 0 refused, 0 failed
 $ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv --write
 fixed examples/vignette/mig/a.mbt
 fixed examples/vignette/mig/b.mbt
 2 applied, 0 refused, 0 failed
+[exit 0]
 ```
-
-写入后两个文件内容为 `let a = new + 1`、`let b = new + 1` / `let c = new + 2`，
-目录里没有残留 `.errata-backup`。
-
-失败回滚：同一批里第二个文件写入失败（把 `q.mbt.errata-backup` 占成目录，令备份
-写入失败），第一个文件被还原，第二个文件保持原样：
 
 ```
 $ moon run cmd/errata -- fix examples/vignette/rollback/fixes.tsv --write
 fixed examples/vignette/rollback/p.mbt
 cannot write examples/vignette/rollback/q.mbt
 0 applied, 0 refused, 1 failed (rolled back 1 file(s))
-$ cat examples/vignette/rollback/p.mbt
-let p = old + 1
-$ cat examples/vignette/rollback/q.mbt
-let q = old + 1
+[exit 0]
 ```
 
-结论：三个场景的输入、命令、输出与申报书描述一致；申报书说"预检全或无、写入前
-备份、失败即还原、不留截断文件"，第 6 节与本节是它的实测记录。README 没有为场景
-1、3 单独写步骤，但用到的 `fix <manifest> [--write]`、`snapshot <path>`、`unchanged`、
-`refused`、`failed (rolled back N file(s))` 语义与 README 一致。
+### 复跑时发现并修掉的缺陷：CRLF 会挪动字节偏移
 
-## 8. 来源披露
+- 第一次复跑场景 3 得到 `+let c =newd + 2`（应为 `let c = new + 2`）。原因：
+  `core.autocrlf=true` 检出把 `examples/vignette/mig/b.mbt` 的 LF 转成 CRLF，文件从 32
+  字节变成 34 字节，清单里的“第 24 字节起 3 字节”落到空格上。
+- 修法：新增 `.gitattributes`，`examples/** -text`，git 不再转换这些文件的换行；重新检出
+  后 `b.mbt` 为 32 字节 LF，三个场景按 README 原样复跑全部符合预期。
+- 影响面：只影响用字节偏移的示例夹具在 Windows 默认配置下的重放，不影响库的安全检查；
+  README 的 Requirements 已写明。复跑前 `git checkout -- examples` 是必要步骤。
 
-| 上游 | 名称与链接 | 许可证 | 参考范围 | 出现位置 |
-| --- | --- | --- | --- | --- |
-| error-report | `marianoguerra/error-report`，https://github.com/marianoguerra/shrubbery-mb | Apache-2.0 | 作为依赖使用 `Report`、`Label`、`Span`、`Source`、`Sources`、`Fix` 与全部渲染（`render_string`、`rich`、`short`、`json`），含显示宽度、制表符展开与 CJK 对齐 | `docs/PORTING.md`（依赖表）、`docs/DEPENDENCIES.md:5`、`README.md` 开头 |
-| rustfix | `rustfix`（rust-lang/cargo 的一部分），https://github.com/rust-lang/cargo | MIT OR Apache-2.0 | 语义参考：应用建议必须保证不重叠、不过期、不半写；未复制代码 | `docs/PORTING.md`（语义参考表）、`docs/DEPENDENCIES.md:11` |
+## 7. 来源披露与许可
 
-四项（名称、链接、许可证、参考范围）在 `docs/PORTING.md` 的两张表中逐项齐全；
-`docs/DEPENDENCIES.md` 中 error-report 的链接在本次提交补上（原文只有包名）。
-`docs/COMPARISON.md` 对照的是 `zlhahaha/moonreport@0.1.0`，不涉及上述两个上游。
+| 上游 | 名称 / 链接 | 许可证 | 参考范围 |
+| --- | --- | --- | --- |
+| error-report | `marianoguerra/error-report`，https://github.com/marianoguerra/shrubbery-mb | Apache-2.0 | 依赖使用：`Report`/`Label`/`Span`/`Source`/`Sources`/`Fix` 与全部渲染（rich/short/json），含显示宽度、制表符展开、CJK 对齐 |
+| rustfix | `rustfix`（rust-lang/cargo 的一部分），https://github.com/rust-lang/cargo | MIT OR Apache-2.0 | 语义参考：应用建议必须不重叠、不过期、不半写；**未复制代码** |
 
-许可兼容：本项目 `LICENSE` 为 MIT；Apache-2.0 与 MIT 兼容，MIT OR Apache-2.0 可选择
-MIT 一侧；仓库未复制上游代码，因此不需要额外的 `NOTICE`。如果以后适配上游代码，
-按 `docs/PORTING.md` 的承诺在该文件写入上游声明并在 `NOTICE` 复现许可证。
+- 四项（名称、链接、许可证、参考范围）在 `docs/PORTING.md` 与 `docs/DEPENDENCIES.md`
+  中逐项齐全；README 的 Documentation 一节直接链接这两份文档，并写明“未复制代码、仅语义
+  参考”。
+- 兼容性：本项目 `LICENSE` 为 MIT；Apache-2.0 与 MIT 兼容，`MIT OR Apache-2.0` 可选 MIT
+  一侧；未复制上游代码，因此不需要额外 `NOTICE`。第三方许可清单在
+  `docs/DEPENDENCIES.md`。
 
-## 9. 录屏与版本一致
+## 8. 演示材料
 
-- `docs/demo.gif` 按 `519c9df` 的 CLI 重录，重录提交为 `7ccc486`（2026-12-18 22:59:01 +0800）。
-- 录制命令：`python tools/make_demo.py`，输入 `tools/demo/commands.txt` 与
-  `tools/demo/outputs.txt`；`commands.txt` 为 `render`、`fix examples/fixes.tsv`、
-  `moon test --deny-warn` 三条。
-- 在 `1283cc0` 上重跑前两条命令，输出与 `tools/demo/outputs.txt` 逐字一致：
+- 文件：`docs/demo.gif`（526333 字节，47 帧）。
+- 重录时间：2026-12-20 20:20:54 +0800；代码树为 `971dd53c`。
+- 命令：`python tools/make_demo.py`，输入 `tools/demo/commands.txt` 与
+  `tools/demo/outputs.txt`；三帧为 `fix examples/fixes.tsv`（预览）、同一清单 `--write`、
+  `moon test --deny-warn`。
+- 生成前逐条重跑并比对输出：`docs/evidence/demo.txt`（含退出码）。旧版 `519c9df` 的录像
+  已被本次替换，仓库内不再保留旧录像。
 
-```
-error[4014]: Expr Type Mismatch
-  ╭─[ input.mbt:1:9 ]
-  │
-1 │ let y = x + 1
-  │         ┬
-  │         ╰─ Expr Type Mismatch
-  ╰─
-```
+## 9. 报名与群记录
 
-```
---- examples/demo.mbt
-@@ -1,1 +1,1 @@
--let y = x + 1
-+let y = y + 1
+待补：缺报名表（飞书问卷）提交回执与赛事微信群加入记录。本机与仓库中没有任何带时间戳的
+回执截图或群成员截图，本文件不伪造、不声称已提供，也没有把截图塞进申报书。应补：
+带提交时间的回执截图（保存到 `docs/submission/` 并在 README 链接）与群成员列表截图。
 
+## 10. 干净环境复现（Linux 云主机）
 
-1 applied, 0 refused, 0 failed
-```
+- 环境：Ubuntu 22.04.5 LTS，内核 6.6.95，gcc 11.4.0，`moon 0.1.20261207`；`git clone
+  --depth 1` 得到 `971dd53c`。
+- 过程与结果：`docs/evidence/vm-run.log`。`moon check --deny-warn` exit 0；三目标
+  `moon test --deny-warn` 各 66/66/0；`bash tools/e2e.sh` 48/48；`moon run
+  examples/autofix_demo` exit 0。失败的第一次尝试也记在日志头部：全新工具链的 registry 是
+  空的，必须先 `moon update`，否则 `moon check` 报
+  `module was not found in the registry`。
+- README 的 Requirements 已写明：`native` 需要 gcc / MSVC，Windows 上跑 `tools/e2e.sh`
+  需要 Git Bash，以及首次安装后先 `moon update`。
 
-- 结论：0.5.5 相对 `519c9df` 没有 CLI 改动（`1283cc0` 只改 `moon.mod`、
-  `CHANGELOG.md`、`README.md`），录屏内容仍然对应当前 CLI，无需重录；README 标注
-  的 commit `519c9df` 依旧准确。
+## 11. 开发过程记录
 
-## 10. 报名与群记录
+- `docs/DEVLOG.md`：按日期记录每次提交、当时的决策与验证命令；0.5.3/0.5.4/0.5.5 三个 tag
+  的补打与发布时间证明也写在其中。
+- 提交集中在 2026-11-15 至 2026-12-20 的 16 个日期；Issues 1 条（已关闭）、PR 0 条。
+  后续修复按 issue → PR 走，不重写历史。
+- 本文件首次随提交 `<COMMIT_A_SHA>` 入库；该提交的 CI：
+  `<RUN_A_URL>`，四作业结论见 `docs/evidence/ci-runa.json`。
 
-待补：缺报名表（飞书问卷）提交回执与赛事群加入记录，应补回执截图或链接（注明
-提交日期）与群成员页面截图。两者都没有本地留存，本文件不伪造、不声称已提供。
+## 12. 待补清单（与整改项 1–13 对应）
 
-## 11. 状态总表
+| 编号 | 事项 | 状态 |
+| --- | --- | --- |
+| 1 | 0.5.3 基线 tag | 已补：`v0.5.3`→`b97c74b`（事后标注，已说明）；差异表见第 1 节 |
+| 2 | 本地/远端 HEAD 统一 | 已统一到 `971dd53c`（第 2 节） |
+| 3 | 本文件定位与差异表 | 已改（第 0、1 节） |
+| 4 | mooncakes 三版本证据 | 已提供：页面、时间、checksum、包比对（第 3 节） |
+| 5 | 报名表回执、群加入记录 | **待补**：缺回执与群截图（第 9 节） |
+| 6 | README 三个场景与运行日志 | 已提供：README 三场景小节 + `docs/evidence/scenario-*.txt`（第 6 节） |
+| 7 | 测试数字 66/48 | 已按实测更新 README 与本节（第 5 节），差异原因已说明 |
+| 8 | CI 证据 | 已提供：`50061169098` 与 `50616796697` 的 JSON（第 4 节） |
+| 9 | 干净环境复现 | 已提供：Linux 云主机日志（第 10 节）；首次依赖解析失败也已记录 |
+| 10 | 演示材料 | 已重录并标注日期与 commit（第 8 节） |
+| 11 | 过程记录 | 已提供 `docs/DEVLOG.md`；Issues 1 / PR 0 如实记录 |
+| 12 | 来源披露 | 已提供：README 链接两份文档 + 四要素表（第 7 节） |
+| 13 | 仍未补齐项 | 仅第 5 项（报名/群记录）；其余均有可点开证据 |
 
-| 证据 | 状态 |
+## 13. 状态总表
+
+| 证据 | 状态与位置 |
 | --- | --- |
-| 版本口径（moon.mod / CHANGELOG / README 均为 0.5.5） | 已提供（第 1 节） |
-| 最终 tag `v0.5.5` 与发布提交 `1283cc0` | 已提供（第 1 节；tag 为事后补打，已说明） |
-| mooncakes `@0.5.5` 页面、版本、发布时间、checksum、build 状态 | 已提供，可点开：https://mooncakes.io/docs/cp15695540483/errata@0.5.5 |
-| 包内容与 tag 一致 | 已提供（第 3 节，逐文件 SHA-256 核对） |
-| mooncakes `@0.5.4` 页面 | 已提供，可点开：https://mooncakes.io/docs/cp15695540483/errata@0.5.4（checksum 仅记录口径，未复核） |
-| CI run 与四个作业 | 已提供，可点开：https://github.com/cp15695540483/errata/actions/runs/50491345830 |
-| 本地 66/66、烟测 48/48、示例输出 | 已提供（第 5 节） |
-| 场景 1 / 2 / 3 的命令与输出 | 已提供（第 6、7 节） |
-| 完整提交历史与提交总数 | 已提供：`git log --date=iso`、`git rev-list --count`（第 2 节；仓库外另有 `errata-git-log-iso.txt`） |
-| 来源披露四项 | 已提供（第 8 节） |
-| 录屏与 commit 一致 | 已提供（第 9 节） |
-| 报名表回执、赛事群加入记录 | 待补：缺报名表提交回执与群加入记录，应补截图/链接并注明日期（第 10 节） |
-| 本机 native 构建/测试 | 待补：本机缺 MSVC，应补 CI `check (native)` 作业（已提供，见第 4 节） |
-
-## 12. 本文件所在提交的 CI
-
-- 本文件首次随提交 `d05f83091a7b234da60e6c705a519255d7446bc4`（第 65 条，
-  `docs: index the 0.5.5 delivery evidence`，2026-12-19 21:16:27 +0800）推送。
-- 该提交的 CI 运行：https://github.com/cp15695540483/errata/actions/runs/50491881999
-  结论 `success`，四个作业全部 success：
-  - check (wasm-gc)：`Total tests: 66, passed: 66, failed: 0.`
-    （.../runs/50491881999/job/155796083951）
-  - check (js)：`Total tests: 66, passed: 66, failed: 0.`
-    （.../runs/50491881999/job/155796083971）
-  - check (native)：`Total tests: 66, passed: 66, failed: 0.`
-    （.../runs/50491881999/job/155796083695）
-  - e2e：`48 passed, 0 failed, 0 skipped (48 assertions)`
-    （.../runs/50491881999/job/155796248953）
-- 本节由第 66 条提交补写，只改本节文字；该提交同样触发一次运行，四作业 success
-  （`gh run list --branch main --limit 1` 可查）。最终 HEAD 即第 66 条提交
-  （`git rev-parse HEAD`），其树与第 65 条只差本节这段文字。
-- 最终发布内容仍是 `1283cc0` 与 tag `v0.5.5`；第 65、66 条提交只新增本文件与本节，
-  不改变库、CLI 或测试。
-
-## 13. 场景输入夹具（随仓库提交）
-
-- 场景 1/2/3 与快照拒绝的输入已作为示例夹具提交到 `examples/vignette/`：
-  - `examples/vignette/linter/src.mbt`、`examples/vignette/linter/fixes.tsv`（第五列快照 `f1bc86a0dcbda1a2`）
-  - `examples/vignette/mig/a.mbt`、`examples/vignette/mig/b.mbt`、`examples/vignette/mig/fixes.tsv`
-  - `examples/vignette/rollback/p.mbt`、`examples/vignette/rollback/q.mbt`、`examples/vignette/rollback/fixes.tsv`
-  - `examples/vignette/demo-snapshot.tsv`（快照 `28ed80cf37c678b5`）
-- `examples/vignette/linter/src.mbt` 按快照计算时的原始字节保存：**文件末尾没有换行**（`moon run cmd/errata -- snapshot examples/vignette/linter/src.mbt` 输出 `f1bc86a0dcbda1a2`）；不要用编辑器保存时自动补换行。
-- 上述文件随本文件所在提交（第 67 条）一起入库；干净 clone 可直接按第 6、7 节命令重放；`--write` 会改写文件，重放前用 `git restore examples/vignette` 恢复。
+| 版本口径（moon.mod / CHANGELOG / README 均 0.5.5） | 已提供：第 1 节 |
+| 三版 tag 与提交 | 已提供：第 1 节（三个均为事后补打） |
+| mooncakes 三版页面 / 时间 / checksum | 已提供：第 3 节，页面可直接点开 |
+| 包内容与提交逐文件一致 | 已提供：`docs/evidence/package-0.5.x.txt` |
+| CI 两个 run 与四作业 | 已提供：第 4 节 |
+| 本地测试 / e2e / 示例 | 已提供：第 5 节，原始日志在 `docs/evidence/` |
+| 三个场景 | 已提供：第 6 节 |
+| 来源披露四项与许可 | 已提供：第 7 节 |
+| 演示 | 已提供：第 8 节 |
+| 干净环境 | 已提供：第 10 节 |
+| 报名表回执、群加入记录 | 待补：第 9 节 |
+| Windows 本机 native 构建 | 待补：本机缺 MSVC；native 由 CI 与 Linux 云主机覆盖（第 4、10 节） |

@@ -1,0 +1,35 @@
+# clean-environment run (second attempt after `moon update`)
+os: Ubuntu 22.04.5 LTS 6.6.95.bck.4-rc6-amd64
+moon: moon 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moon; moonc v1.0.0-rc2+ca74ebe6d (2026-12-04); moonrun 0.1.20261207 (454d7df 2026-12-07)
+gcc: gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+repo: 971dd53cf1feab1c4cbffa31fd61c68a13242a8f 2026-12-20 19:03:24 +0800
+notes: depth-1 clone from https://github.com/cp15695540483/errata; the registry is empty on a fresh toolchain install, so the first run failed to resolve marianoguerra/error-report and moonbitlang/x until `moon update` was run; ~/.moon/bin must be on PATH
+
+$ moon check --deny-warn
+Downloading marianoguerra/error-report@0.1.2
+Downloading moonbitlang/x@0.5.7
+Finished. moon: ran 18 tasks, now up to date
+[exit 0, 7196ms]
+
+$ moon test --target wasm-gc --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+[exit 0, 3626ms]
+
+$ moon test --target js --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+[exit 0, 3375ms]
+
+$ moon test --target native --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+[exit 0, 6321ms]
+
+$ bash tools/e2e.sh
+e2e: Linux uid=1234 elevated=0
+
+48 passed, 0 failed, 0 skipped (48 assertions)
+[exit 0, 51180ms]
+
+$ moon run examples/autofix_demo
+applied: let y = y + 1
+refused: fixes 0 and 1 overlap
+[exit 0, 2375ms]

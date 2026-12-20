@@ -1,0 +1,9 @@
+commit        1283cc0
+tree files    50
+pkg files     48
+common        47 identical=47 eol_only=0 differ=0
+ONLY_PKG      trace.json
+ONLY_TREE     .github/actions/moonbit/action.yml
+ONLY_TREE     .github/workflows/ci.yml
+ONLY_TREE     .gitignore
+RESULT        MATCH

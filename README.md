@@ -38,8 +38,10 @@ safely. errata does that, and reuses error-report for everything else.
 ## Requirements
 
 - MoonBit toolchain `0.1.20261104` or newer; that is the version this project is developed and tested against.
-- `wasm-gc`, `js` and `native` are built and tested on every CI run. `native` needs a C toolchain: gcc on Linux, MSVC Build Tools with the Windows SDK on Windows.
-- `moon test --deny-warn` reports 66 tests per target; `bash tools/e2e.sh` reports 48 assertions. Both numbers were re-measured on the 0.5.5 commit; see `docs/EVIDENCE.md`.
+- `wasm-gc`, `js` and `native` are built and tested on every CI run. `native` needs a C toolchain: gcc or clang on Linux, MSVC Build Tools with the Windows SDK on Windows. Without one, `moon build --target native` stops at `Failed to set C compiler`; `wasm-gc` and `js` still build and test.
+- `bash` is needed on every platform for `tools/e2e.sh`: the system bash on Linux and macOS, Git Bash (`bash.exe` from Git for Windows) on Windows. `cmd.exe` and PowerShell cannot run the script.
+- Manifests address files by byte offset, so files under `examples/` are marked `-text` in `.gitattributes`. A checkout that rewrites LF to CRLF shifts every offset after the first newline: with CRLF the batch migration fixture turns `old` at byte 24 into `newd`. Keep that attribute, or run with `core.autocrlf=false`.
+- Counts measured on 2026-12-20 at commit `971dd53c`, moon `0.1.20261104`, warm `_build`: `moon check --deny-warn` exit 0 (0.21s); `moon test --deny-warn` 66 passed / 0 failed on default (0.37s), wasm-gc (0.32s) and js (0.50s); `bash tools/e2e.sh` 48 passed of 48 assertions (11.5s); `moon run examples/autofix_demo` prints `applied: let y = y + 1` and `refused: fixes 0 and 1 overlap` (0.25s). `native` is covered by CI only, because this host has no MSVC. Raw logs: `docs/evidence/`.
 - `snapshot_of` is a 64-bit content hash used to refuse a stale fix set. It is a guard, not a cryptographic signature.
 - A file is read into memory as a whole, so the practical input limit is available memory rather than a fixed byte cap.
 - A manifest is UTF-8 TSV: `path<TAB>start<TAB>len<TAB>replacement`, byte offsets, `#` comments. Malformed lines are skipped.
@@ -83,6 +85,138 @@ since it was produced is reported as
 `refused <path>: the file changed since this fix set was produced`, not printed
 as a diff that a write run would then refuse.
 
+## Three scenarios
+
+Each scenario below lists the input, the command and the stdout to expect. A
+`--write` run modifies the fixtures, so replay them from the committed state
+first:
+
+```bash
+git checkout -- examples
+```
+
+The full transcript of every run, with exit codes, is in `docs/evidence/`.
+
+### 1. A linter's autofix
+
+Input `examples/vignette/linter/src.mbt` is `let total = old + 1` (19 bytes, no
+trailing newline). The manifest is one fix with the content hash recorded by the
+linter:
+
+```
+# linter output: rename old -> new
+examples/vignette/linter/src.mbt	12	3	new	f1bc86a0dcbda1a2
+```
+
+Preview, then apply:
+
+```bash
+moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
+moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
+```
+
+```
+--- examples/vignette/linter/src.mbt
+@@ -1,1 +1,1 @@
+-let total = old + 1
++let total = new + 1
+
+
+1 applied, 0 refused, 0 failed
+```
+
+The write run prints `fixed examples/vignette/linter/src.mbt` and the file
+becomes `let total = new + 1`. Running the same manifest again refuses instead
+of applying the old offsets to the new text:
+
+```
+refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+```
+
+### 2. A CI fix bot
+
+Dry run by default, write only with `--write`, and re-runs that report
+`unchanged` or `stale` (the same three steps `tools/e2e.sh` asserts):
+
+```bash
+git checkout -- examples
+moon run cmd/errata -- fix examples/fixes.tsv          # diff, no write
+moon run cmd/errata -- fix examples/fixes.tsv --write  # writes demo.mbt
+moon run cmd/errata -- fix examples/fixes.tsv          # unchanged
+```
+
+```
+--- examples/demo.mbt
+@@ -1,1 +1,1 @@
+-let y = x + 1
++let y = y + 1
+
+
+1 applied, 0 refused, 0 failed
+```
+
+then `fixed examples/demo.mbt` / `1 applied, 0 refused, 0 failed`, then
+`unchanged examples/demo.mbt` / `0 applied, 0 refused, 0 failed`.
+
+With the fifth column filled in, an outside edit makes both the preview and the
+write run refuse, and the file keeps its edited content:
+
+```bash
+moon run cmd/errata -- snapshot examples/demo.mbt   # 730e0033f0e77f5d after the write above
+moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv
+moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv --write
+```
+
+```
+refused examples/demo.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+```
+
+### 3. A batch migration
+
+Two files, three fixes, one of them twice in the same file:
+
+```bash
+git checkout -- examples
+moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv
+moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv --write
+```
+
+```
+--- examples/vignette/mig/a.mbt
+@@ -1,1 +1,1 @@
+-let a = old + 1
++let a = new + 1
+
+--- examples/vignette/mig/b.mbt
+@@ -1,2 +1,2 @@
+-let b = old + 1
+-let c = old + 2
++let b = new + 1
++let c = new + 2
+
+
+2 applied, 0 refused, 0 failed
+```
+
+The write run prints one `fixed` line per file, applies both files or neither,
+and leaves no `.errata-backup` behind. If the second file cannot be written, the
+first is restored:
+
+```bash
+git checkout -- examples
+mkdir examples/vignette/rollback/q.mbt.errata-backup   # blocks the backup write
+moon run cmd/errata -- fix examples/vignette/rollback/fixes.tsv --write
+rmdir examples/vignette/rollback/q.mbt.errata-backup
+```
+
+```
+fixed examples/vignette/rollback/p.mbt
+cannot write examples/vignette/rollback/q.mbt
+0 applied, 0 refused, 1 failed (rolled back 1 file(s))
+```
+
 The bundled example shows both outcomes of the application layer:
 
 ```bash
@@ -97,9 +231,11 @@ refused: fixes 0 and 1 overlap
 ![demo](docs/demo.gif)
 
 The demo gif is rendered from `tools/demo/commands.txt` by `python tools/make_demo.py`,
-against the transcript in `tools/demo/outputs.txt`; the recording was made with the
-CLI as of commit `519c9df`, the commit that made the preview check the manifest the
-same way a write run does.
+against the transcript in `tools/demo/outputs.txt`. It was re-recorded on
+**2026-12-20** from the tree of commit `971dd53c`, with `moon 0.1.20261104`; the
+three frames are `fix examples/fixes.tsv` (preview), the same manifest with
+`--write`, and `moon test --deny-warn`. Each frame was reproduced verbatim
+before the gif was generated; the transcript is `docs/evidence/demo.txt`.
 
 A manifest is one fix per line, tab separated, with an optional fifth column:
 
@@ -157,7 +293,15 @@ match @fix.apply("let y = x + 1", fixes) {
 - [docs/DESIGN.md](docs/DESIGN.md) - layering, invariants and roadmap
 - [docs/EVIDENCE.md](docs/EVIDENCE.md) - the delivery evidence index: versions, commits, CI run, test counts
 - [docs/PORTING.md](docs/PORTING.md) - what is reused, what is new, and why
+- [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) - upstream package, licence and reference scope
 - [docs/adr](docs/adr) - decision records
+
+Both upstreams are listed with name, link, licence and scope in
+`docs/PORTING.md` and `docs/DEPENDENCIES.md`: `marianoguerra/error-report`
+(Apache-2.0, used as the rendering dependency) and `rustfix` from
+`rust-lang/cargo` (MIT OR Apache-2.0, semantic reference only). No upstream code
+was copied; this repository is MIT, see [LICENSE](LICENSE) and the third-party
+list in `docs/DEPENDENCIES.md`.
 
 ## Publicity
 

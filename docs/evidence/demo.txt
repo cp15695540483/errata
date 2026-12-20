@@ -1,0 +1,23 @@
+# demo transcript, 2026-12-20, tree 971dd53c, moon 0.1.20261104
+commands come from tools/demo/commands.txt; outputs.txt is compared below
+
+$ moon run cmd/errata -- fix examples/fixes.tsv
+--- examples/demo.mbt
+@@ -1,1 +1,1 @@
+-let y = x + 1
++let y = y + 1
+ 
+
+1 applied, 0 refused, 0 failed
+[exit 0]
+
+$ moon run cmd/errata -- fix examples/fixes.tsv --write
+fixed examples/demo.mbt
+1 applied, 0 refused, 0 failed
+[exit 0]
+
+$ moon test --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+[exit 0]
+
+gif: docs/demo.gif regenerated 2026-12-20 20:20:54 by python tools/make_demo.py (frames=47, bytes=526333)

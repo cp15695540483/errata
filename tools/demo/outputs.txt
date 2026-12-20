@@ -1,16 +1,11 @@
-error[4014]: Expr Type Mismatch
-  ╭─[ input.mbt:1:9 ]
-  │
-1 │ let y = x + 1
-  │         ┬
-  │         ╰─ Expr Type Mismatch
-  ╰─
-%%%
 --- examples/demo.mbt
 @@ -1,1 +1,1 @@
 -let y = x + 1
 +let y = y + 1
 
+1 applied, 0 refused, 0 failed
+%%%
+fixed examples/demo.mbt
 1 applied, 0 refused, 0 failed
 %%%
 Total tests: 66, passed: 66, failed: 0.

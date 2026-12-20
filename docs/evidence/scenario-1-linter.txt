@@ -1,0 +1,37 @@
+# scenario 1: linter autofix (examples/vignette/linter), LF worktree
+input examples/vignette/linter/src.mbt (19 bytes, no trailing newline):
+let total = old + 1
+manifest:
+# linter output: rename old -> new
+examples/vignette/linter/src.mbt	12	3	new	f1bc86a0dcbda1a2
+
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
+--- examples/vignette/linter/src.mbt
+@@ -1,1 +1,1 @@
+-let total = old + 1
++let total = new + 1
+
+1 applied, 0 refused, 0 failed
+[exit 0]
+
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
+fixed examples/vignette/linter/src.mbt
+1 applied, 0 refused, 0 failed
+[exit 0]
+
+file after write:
+let total = new + 1
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
+refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+[exit 0]
+
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
+refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+[exit 0]
+
+$ moon test --target wasm-gc --deny-warn -f "*anchor*"
+Total tests: 5, passed: 5, failed: 0.
+[exit 0]
+

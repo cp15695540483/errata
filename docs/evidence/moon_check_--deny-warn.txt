@@ -1,0 +1,10 @@
+command: moon check --deny-warn
+exit: 0
+duration_ms: 209
+moon: 
+moon 0.1.20261104 (940aa18 2026-11-04) ~\.moon\bin\moon.exe
+os: Microsoft Windows NT 10.0.26200.0
+date: 2026-12-20T20:16:20+08:00
+
+Finished. moon: no work to do
+

@@ -1,0 +1,587 @@
+commit 971dd53cf1feab1c4cbffa31fd61c68a13242a8f
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-20 19:03:24 +0800
+
+    docs: track scenario fixtures and point the evidence index at them
+    
+    Move the scenario 1/2/3 and stale-snapshot inputs from the ignored _build/vignette to examples/vignette, so a clean clone can replay the commands in EVIDENCE sections 6 and 7. linter/src.mbt is stored without a trailing newline to match its snapshot f1bc86a0dcbda1a2.
+
+commit 057c2eeb026350704b3d0b2d9c531d0f0282d220
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-19 21:18:55 +0800
+
+    docs: record the CI run in the evidence index
+
+commit d05f83091a7b234da60e6c705a519255d7446bc4
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-19 21:16:27 +0800
+
+    docs: index the 0.5.5 delivery evidence
+
+commit 1283cc0031adb8a4a0f98320137b7265a015d383
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-19 20:42:29 +0800
+
+    release: 0.5.5
+
+commit 7ccc4866ef02ef1ac36c55c51e5abe74c2f0ee82
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-18 22:59:01 +0800
+
+    docs: re-record the demo gif after the preview fix
+    
+    The gif in the repository was recorded at e791b32, before ed7aab1 listed
+    `snapshot` in the usage block and before the preview learned to check the
+    manifest snapshot. Re-rendered from tools/demo/commands.txt with
+    `python tools/make_demo.py` (50 frames, 584001 bytes); the transcript now runs
+    the manifest that ships in examples/, so the demo is reproducible from a fresh
+    checkout instead of from a files.tsv that only existed on the recording machine.
+    
+    README names the commit the recording was made at.
+
+commit 519c9dfd002d805b05d1472ef07d29ab0caf2bb4
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-18 22:58:05 +0800
+
+    fix: check the manifest snapshot before printing a preview
+    
+    `errata fix <manifest>` without `--write` skipped the pre-check: only the
+    `--write` path called `first_refusal`, so a stale or otherwise unapplicable set
+    still printed a diff and closed with "1 applied, 0 refused, 0 failed". README
+    and docs/SAFETY.md already said a run refuses a file that changed since the fix
+    set was produced, and a re-run that reports `unchanged` or `stale` is the
+    reported behaviour of the CI repair robot.
+    
+    The read and the pre-check now run for both modes, before the first line is
+    printed. A stale snapshot is reported as
+    "refused <path>: the file changed since this fix set was produced" followed by
+    "0 applied, 1 refused, 0 failed". A target the run cannot read stops the run in
+    both modes, which also keeps texts[i] aligned with plans[i].
+    
+    - crates/fix/transaction_wbtest.mbt: first_refusal returns Stale with its index
+    - tools/e2e.sh: dry-run refusal on a re-run and on a hand-edited file
+    - examples/fixes.tsv + examples/demo.mbt: a manifest the README can run
+    - docs/TEST-MATRIX.md: 66 tests, regenerated reference counts
+    
+    moon test --deny-warn: 66 passed, 0 failed on wasm-gc and js.
+    bash tools/e2e.sh: 48 passed, 0 failed, 0 skipped.
+
+commit da7e595dcef33d02aa4f9351e57aa6d822520da0
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-17 21:12:36 +0800
+
+    release: 0.5.4
+
+commit bd7811968d4587013d658192e715d0f15c8479e5
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-17 21:03:46 +0800
+
+    docs: correct feature statuses, provenance link and test matrix counts
+
+commit ed7aab172f75773f5e3b21bcca60162336936e8f
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-17 21:03:40 +0800
+
+    fix: list snapshot in the CLI usage commands
+
+commit e791b3237522a7b288bbc1d22c61c0ba0681b747
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-17 20:08:45 +0800
+
+    docs: regenerate the demo gif from the updated command transcript
+
+commit f5f1dccf01f2423a3a5d518b72566cf74134dff2
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-17 20:08:24 +0800
+
+    docs: refresh the demo for 0.5.3, link rustfix, drop unused fixtures
+
+commit b6880f99d3b5ffda95cd62b87e8823147fd8a4bf
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-15 22:27:45 +0800
+
+    docs: link the rustfix reference and refresh the demo transcript
+    
+    - PORTING.md and DEPENDENCIES.md link rustfix to
+      https://github.com/rust-lang/cargo, so name, link, licence and reference
+      scope are all recorded.
+    - tools/demo/outputs.txt records the current 65-test run; docs/demo.gif is
+      regenerated from the real CLI output through tools/make_demo.py.
+    - README Usage shows the bundled examples/autofix_demo command and its two
+      outcomes, embeds docs/demo.gif, and notes the transcript is recorded
+      against 0.5.3.
+    - Issue #1 tracks the directory-occupied backup path as the portable
+      write-failure construct.
+    
+    No code under crates/ or cmd/ changed; the version stays 0.5.3, so no
+    mooncakes publish is required.
+
+commit b97c74b042a2f7f7bffa82d13a73aedcc1550d3b
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-08 18:49:54 +0800
+
+    test: make the smoke test verifiable in CI and safe on an elevated runner
+    
+    A passing assertion used to leave no trace, so a CI log could only prove the
+    script ended without failures, not that a given assertion was reached. With
+    ERRATA_E2E_TRACE=1 every assertion prints `RUN <name>`, and the closing line now
+    reports passed, failed and skipped counts plus the total. A failing assertion
+    still exits non-zero and the run continues, so one pass reports the whole suite.
+    
+    Two constructs forced their failure with chmod 444, which root on Linux and a
+    Windows token holding the backup privilege write straight through: the test
+    either failed for the wrong reason or passed without testing anything. Both now
+    occupy the target's `<path>.errata-backup` with a directory, which no write API
+    can open on any platform or account, and the read-only construct stays only for
+    the "kept backup" path. A probe decides whether that construct is usable and
+    prints SKIPPED with the reason when it is not, instead of pretending to pass.
+    
+    The e2e job turns the trace on and prints uid/whoami, so the log shows the
+    runner is not root. Version 0.5.3: tools/ is part of the published archive, so
+    the artifact changed even though the library did not.
+
+commit f0be6a11cfdf4c06539f4b2eb5b5554059004ddc
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-08 18:19:19 +0800
+
+    test: assert the backups that must not survive are removed
+    
+    The keeper of a backup is the restore path; the success path and a restore that
+    worked must both delete it, or the tree fills with stale copies of file content
+    and the audit trail is wrong about which file still needs attention. Two
+    assertions cover those: a landed write leaves no .errata-backup, and the file a
+    rollback restored leaves none either. 36 smoke assertions.
+
+commit 3e41871e252f977e37384ee516ffe27eb63a20ef
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-08 18:13:45 +0800
+
+    fix: keep a backup so a failed write cannot leave a truncated file
+    
+    write_bytes_to_file opens the target, truncates it and only then writes, so a
+    failure halfway left a 0-byte or half file. The rollback list never held that
+    path either, because a failed write was not recorded, so the report claimed the
+    transaction was undone while the file stayed broken.
+    
+    write_text_safe copies the previous bytes to <path>.errata-backup before the
+    target is touched. If the copy fails the target is not touched at all; if the
+    write fails the backup is written back; if the restore fails too, the backup is
+    kept and its path printed. Every other path removes it, and a delete that fails
+    is reported instead of failing the run. The write loop and the rollback loop
+    both use it, so a restore cannot truncate the file a second time.
+    
+    parse_manifest now skips a path ending in .errata-backup, which would otherwise
+    be overwritten by the backup of the plan that owns it.
+    
+    Four smoke-test assertions: a failed write keeps the bytes and leaves a named
+    backup holding them. 65 tests, 34 smoke assertions, version 0.5.2.
+
+commit 20b12539feb7b1e1ceb676e50bb50da506061744
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-06 22:50:29 +0800
+
+    fix: roll back the files already written when a write fails
+    
+    The write loop counted a failed write and moved on, so a run that reported 1 failed could leave the earlier files modified, while Guarantee 4 is titled all-or-nothing. The check phase already holds every file's previous text, so the CLI now records (path, original) as it writes, stops on the first failure, and restores the written files. If a restore fails too, the report says how many files could not be restored instead of claiming success. Version 0.5.1.
+
+commit a3fb24a26ea474013dfd70ffb63947783bbf9f3b
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-05 12:24:55 +0800
+
+    fix: return the new text from a transaction and check its snapshots
+    
+    apply_all computed every file's new text and then discarded it with ignore(changed), and it never read FilePlan.snapshot, so AllApplied reported a success that neither checked whether the write was allowed nor handed back what to write. TransactionOutcome::AllApplied now carries Array[AppliedFile]; first_refusal returns the failing index with its Refusal, verify reuses it, and the CLI keeps its file-level stale message without unwrapping a None. Breaking: version 0.5.0.
+
+commit 8140de1e7d1547e0f343a11f3eb7da87b2eedee5
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-30 21:49:18 +0800
+
+    fix: let a manifest name a snapshot so a re-run stops re-applying
+    
+    AddressedFix and snapshot_of already existed, but the manifest had no way to carry a snapshot, so fix treated every run as fresh and an insertion at byte 1 turned abc into aXbc, aXXbc, aXXXbc. A manifest line may now carry the hash as a fifth column, errata snapshot prints it, and the CLI refuses a file that no longer hashes to it. The README claim that a second run is a no-op was false for insertions and is corrected.
+
+commit f811ba099afcfd84b0910cbf6936af3cfa2f59a4
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-30 19:01:12 +0800
+
+    fix: convert byte ranges to character ranges before rendering
+    
+    range_of_loc reports byte offsets because that is what a fix needs, but the renderer indexes a source by characters, so a span taken after a multi-byte character pointed past the end of the string and the renderer raised a runtime error. The byte range is converted to a character range before it becomes a span; range_of_loc keeps its byte contract.
+
+commit 1edda7cd808703fc1eebd60d1eb64120e4a40c46
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-30 18:40:06 +0800
+
+    fix: keep leading whitespace out of the path and diff an empty file as empty
+    
+    The parser stopped trimming the start of a line while keeping the trailing tab, so a path written with leading spaces was looked up verbatim and found nothing. An empty text now has no lines, so its diff shows no removed empty line.
+
+commit a987b0ac5bfe2aee903a317227e73efbdc39f761
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-30 13:01:23 +0800
+
+    fix: keep the empty replacement column so a deletion stays expressible
+    
+    trim treated the trailing tab as whitespace and String::split dropped the empty field, so an explicit deletion lost its column and was skipped as malformed. The parser now strips only carriage returns and spaces, fields rebinds instead of clearing, and a line that stops after three parts is still rejected so a forgotten replacement cannot delete by accident.
+
+commit 1e03bb79aa6b4610a70fbb33ad738c8933e083cd
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-30 12:52:15 +0800
+
+    fix: apply deletions from a manifest and keep unchanged diff lines as context
+    
+    fields drops a trailing empty field, so a path<TAB>start<TAB>len<TAB> line arrived with three parts and was skipped; a manifest mixing edits and deletions reported success while only half of it ran. diff now walks both sides of the middle block and keeps matching lines as context instead of printing them as a removal and an addition.
+
+commit 70faeb3d0ca57219a01328d8e8d15c7472bd3ca1
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-30 12:35:09 +0800
+
+    refactor: drop the unused Transaction type and describe the real transaction path
+    
+    Transaction was exported but never accepted or returned by any function; apply_all takes FilePlan, so the type only invited misuse. The CLI preflight now calls verify, which runs the same check, so the library function has a product consumer instead of a parallel implementation. SAFETY.md and README describe that path and the three-number summary.
+
+commit 52b06877602a04eb3e7b5334d055fc7cb6015034
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-29 11:16:31 +0800
+
+    docs: regenerate the demo transcript from the current binary
+    
+    The recorded demo still showed the pre-fix render output, the two-number summary and a 22-test run. It is now produced by the real commands, so the gif and the transcript match what the CLI prints today.
+
+commit b9a2443b5e4fc661d60ebdc0627a40fc101c8ea9
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-29 11:15:17 +0800
+
+    test: assert the three-number summary and refresh the demo transcript
+    
+    The summary line now carries a failed counter, so the smoke test asserts all three numbers and the recorded demo output is regenerated from the current binary.
+
+commit 6271cefd83dac474d5633cbfe4012d2516231faf
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-29 11:14:16 +0800
+
+    fix: count write failures separately and record measured timings
+    
+    A failed write was reported as 0 applied, 0 refused, which reads like nothing happened; it now has its own counter and the summary line shows three numbers. tools/bench.sh times the CLI on generated input, and DESIGN records the measured wall times next to the complexity bounds so the two are not confused.
+
+commit 00d3e6dc0229e1461f3710b850a79285a195c39d
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-29 10:51:16 +0800
+
+    fix: refuse non-UTF-8 files and make a write run a transaction
+    
+    Lossy decoding turned invalid bytes into U+FFFD and the write-back made that permanent, so a fix touching only ASCII could corrupt a GBK tail. read_text now re-encodes and refuses when the byte count changes. run_fix also pre-checks every file before writing, so a refused set no longer leaves the earlier files rewritten. Five smoke-test assertions cover both.
+
+commit 6ff67fc140f96c7c2e88c51924dae19d25e0cab8
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-27 23:57:06 +0800
+
+    ci: print the toolchain version in the e2e job too
+    
+    moonc moved to 1.0.0-rc1 in the 2026-11-26 latest build, which the matrix jobs already log. The e2e job now prints the same line so every job in a run states the compiler version it used.
+
+commit d7621e9a5549e19e301822c1701dc9950376ed83
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-25 13:15:50 +0800
+
+    release: 0.4.2
+    
+    Help text with the exit-status policy, a public-function test matrix, dependency licences, a dedup record, and the numeric JSON field fix so error_code reaches the report.
+
+commit 8a905dbefa1cc66666f2bec1669becd4cd8866ae
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-25 13:14:37 +0800
+
+    docs: merge the duplicated documentation section
+    
+    The README grew two Documentation sections and a split Usage heading while the review gaps were filled. Merging them keeps the outline readable; the gates and the example stay green.
+
+commit 30c0be527eb1b2ab78828501c4f8cd55db308e0f
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-25 13:13:27 +0800
+
+    test: cover check_addressed and range_of_loc directly
+    
+    The reverse lookup showed two public functions named only through their callers, so each now has its own assertion. docs/TEST-MATRIX.md records the measured count, docs/DEDUP.md records the keyword searches behind the no-duplicate claim, and docs/DEPENDENCIES.md lists both dependency licences.
+
+commit 317b2b7284a91707073c2f424286c3e1fcbef44b
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-25 13:11:20 +0800
+
+    docs: help text, exit status, test matrix and dependency licences
+    
+    usage now lists the commands and options and states the exit status policy; tools/e2e.sh asserts --help and that refused or missing input still exits 0. docs/TEST-MATRIX.md maps every public function to its test references. docs/DEPENDENCIES.md lists the two dependencies with their licences.
+
+commit f8a339ce646221d56cfd51790de1374e27ae7af2
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-25 13:09:18 +0800
+
+    docs: state requirements, publicity, complexity and the dependency licences
+    
+    README now says which toolchain and backends are supported, what the file-size limit really is, and that the project may be named in contest publicity. DESIGN states the cost of check, apply, snapshot_of, apply_all and diff so complexity is documented rather than implied.
+
+commit ae22f3f5f757952197f2b2be1a8744f136acaf27
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-25 12:57:31 +0800
+
+    style: format the adapter test
+    
+    moon fmt --check failed on the adapter test added with the CLI smoke test, so the repository did not pass its own formatting gate. Running moon fmt fixes it; check, test and tools/e2e.sh stay green.
+
+commit 585fe85cc97802db2b552d759b09b2060d5556d6
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-25 12:38:38 +0800
+
+    docs: compare with moonreport and rescope the net contribution
+
+commit ba6abd49fee2b2d9e54b148e0cdf21b6bde551da
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-23 18:54:57 +0800
+
+    test(cli): smoke-test the command line and run it in CI
+    
+    tools/e2e.sh asserts the CLI layer: render prints the header and the caret, dry-run prints a diff and does not write, --write applies and reports the count, a second run is a no-op, and empty, missing, negative and argument-less inputs are handled. It also fixed a real defect found on the way: field() refused a numeric JSON value because it only accepted a quoted string, so error_code was dropped from the rendered report.
+
+commit cf68ccdf57fc3c0936b40ebff4c77e242cd0fdfa
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-23 18:32:56 +0800
+
+    fix(fix): standard FNV-1a so the snapshot has a reference vector
+    
+    The previous hash masked to 31 bits every round, which made it a private variant nothing could check. It is now standard FNV-1a 32 computed in Int64, with two offset bases, and the tests pin the published vectors. README also states that the CLI runs from a checkout rather than from the package.
+
+commit 628b63c10406193723dc70f7bd4a5e9250cab1d6
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-23 18:24:53 +0800
+
+    docs: state input, mechanism, user flow, boundary and case per guarantee
+
+commit e0d75ea2ee557e338b17b45d4f0620bac1e30250
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-23 18:10:26 +0800
+
+    feat(fix): file snapshot so a re-run is not applied twice
+    
+    A range anchor fails when the inserted text equals the anchor: after the first run the anchor reads the text that run inserted. AddressedFix now carries a snapshot of the whole file, and check_addressed recomputes it, so any change at all refuses the set. docs/SAFETY.md states the mechanism, the boundary and the equal-anchor case; both the snapshot refusal and the anchor-only repeat are tests.
+
+commit 8430b9e23cc6c87e0b47962297558d4ce9547a72
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-20 19:22:16 +0800
+
+    release: 0.3.0 with content-addressed fixes
+    
+    AddressedFix adds an expected anchor, closing the stale and idempotence gaps.
+
+commit 512073fe6d0570876e4c70685a9d478451be47fc
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-20 18:33:13 +0800
+
+    ci: run check, build and test on wasm-gc, js and native
+    
+    The single job ran only the default target. A matrix now covers all three backends, so a regression in one target cannot hide behind the others. Local check and test pass for wasm-gc and js; native passes locally for check and build but test needs MSVC on Windows, which the ubuntu runner provides via gcc.
+
+commit 9336ff1922b480ca695d680b03d2f8e5cf2978c2
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-20 18:25:52 +0800
+
+    docs: state the error-report dependency in the README
+    
+    The library example constructs @error-report.Fix values, so a caller must moon add marianoguerra/error-report too. The Install section now says so; a fresh moon new + two adds reproduces the example output.
+
+commit 5acf7bf280cb7a2812033b99313fe7db56f0fd84
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-20 18:07:00 +0800
+
+    fix(cli): count a written file as applied
+
+commit 6acf5e3cff2ea4b062c768dd1ef13f9b9aecb6fe
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-20 17:52:26 +0800
+
+    fix(fix): content-addressed anchors close the stale and idempotence gaps
+    
+    A fix can carry an expected anchor. Same-length edits that changed the text now fail the anchor check instead of editing the wrong position. Empty insertions anchor on the text to the right of the insertion point, so a re-run finds the anchor gone and refuses instead of inserting twice. docs/SAFETY.md states the input basis, boundary and cases for each guarantee.
+
+commit a3cdcb1e9371af04bc6300d9bafea66895dad473
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-18 19:02:28 +0800
+
+    fix: remove a machine-specific path from the demo data
+    
+    The demo fixture had recorded an absolute temp path from its generation step. It is now relative, and the gif is regenerated, so the repository no longer exposes a host directory.
+
+commit b1b45ee8a151b7fce36295dea7be3fd2af4c5983
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-18 13:23:08 +0800
+
+    feat(fix): stale detection and all-or-nothing transactions
+    
+    apply_verified refuses a set whose range no longer fits the current text, the second guarantee of safe application. apply_all dry-checks every file first and reports the failing path, so a refused transaction leaves every file untouched; an unchanged file does not count as applied.
+
+commit bb1b025a942f6f1a8625881a71dc33f173d282e5
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-18 13:20:39 +0800
+
+    style: apply moon fmt and add a runnable example
+    
+    moon fmt normalized every source file; the previous commits were formatted manually and drifted. examples/autofix_demo runs moon run and prints both outcomes of the application layer: an applied fix and a refused overlapping set.
+
+commit a3793e3bff452c9bbb9e5f6d5fe6dccd49bf553e
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-18 13:06:13 +0800
+
+    feat(fix): sort, dedupe and group a fix set
+    
+    sorted orders a set by start and length, dedup drops exact repeats and keeps the first occurrence, group splits a deduplicated set by source id, and summary reports the number of files and fixes. These are the primitives a tool needs before deciding what to apply, and they do not exist in error-report.
+
+commit 6454482209371b736de8618a6cdd772de07ad5ee
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-18 13:04:47 +0800
+
+    docs: state the reuse relationship and refresh the demo
+    
+    README now says rendering is delegated to marianoguerra/error-report and the project only owns the application layer. PORTING.md lists the dependency, its license, and the net contribution: a checker and applier for fix sets, a manifest format, and a dry-run diff. The demo animation is rebuilt from the new CLI output. Version is 0.2.0.
+
+commit 04c62c3902c8558c76eb6d2d0d34dee4154480b2
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-18 13:01:27 +0800
+
+    feat(fix): dry-run diff and a manifest the cli can apply
+    
+    A manifest lists one fix per line as path, start, length and replacement. parse_manifest groups the lines by file and skips a malformed one instead of aborting. The fix command prints a unified-style diff per file by default and only writes when --write is passed, reporting a file whose text would not change as unchanged, so a second run is visibly a no-op rather than a second edit.
+
+commit ab92d80d77207825f621fdd46d4b0bbf2dd286d0
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-18 12:57:37 +0800
+
+    refactor: render through error-report instead of a second renderer
+    
+    The six local crates that re-implemented spans, display width, snippet layout and both backends are gone. crates/moonc now turns a compiler JSON record into a Report and hands it to marianoguerra/error-report, so the rendered snippet comes from that library. What stays is the part it does not have: crates/fix, which checks a fix set and applies it without corrupting the file.
+
+commit b0a863e87bdb3421617bdb957601a20c0a515dad
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-18 12:54:29 +0800
+
+    feat(fix): apply machine-applicable fixes with safety checks
+    
+    A fix set now has a checker and an applier. check reports the first real problem (range, character boundary, intersection) without touching the text; apply refuses instead of producing corrupt output. Input order does not matter because edits are sorted, adjacent ranges are allowed, an empty range inserts, and applying a set twice is refused rather than doubling the edit. The types come from marianoguerra/error-report, so this crate adds the application layer rather than another renderer.
+
+commit 53101c080ace3e268e6df6a5f630e245ef417335
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-16 22:58:20 +0800
+
+    docs: note the released package in the readme
+    
+    The readme now shows how to add the released package, so a reader can consume the library without cloning the repository.
+
+commit 779ad1ff5e24f47cf6fa58327473d8f2efd730f5
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-16 22:36:15 +0800
+
+    docs: show the ci status in the readme
+    
+    The badge links the workflow that runs check and test, so a reader sees the state without opening the actions tab.
+
+commit 2f3f70b4495cc183d04d705ed2963abc8e4f20e1
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-16 22:35:03 +0800
+
+    ci: use actions/checkout v5
+    
+    The runner forces Node 24 for actions that target Node 20; v5 removes that deprecation annotation without changing what the job runs.
+
+commit d2248031d1779689fe9c5ec3d2349b101afcc461
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-16 18:17:12 +0800
+
+    docs: add a demo animation rendered from the real output
+    
+    The GIF frames show the captured stdout of two commands: the CLI rendering one compiler record and the test suite summary. tools/demo holds the exact command lines and the captured text; tools/make_demo.py rebuilds the animation from them with Pillow, so the picture cannot drift from the code.
+
+commit 3d5824bd086dd6b44863b7c359485bcc057b6f58
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 13:04:23 +0800
+
+    docs: mark the CLI as implemented
+    
+    The README capability table and the design layering table both still said planned for the CLI, which now exists and has been run end to end. The rows now describe the implemented behaviour: one compiler record in, one rendered snippet out, file name reduced to a base name.
+
+commit 9c8fa872c074f6b6c136a89f7816453f1cf938cb
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 13:03:27 +0800
+
+    feat(cli): ship an errata executable that renders a record
+    
+    The executable takes the record the toolchain prints plus the source text, renders the snippet through the library and prints it. The path is reduced to a file name on the way in, so a machine directory cannot reach the output.
+
+commit a990807d4f55d055545badca622a59a12dc9f58c
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 12:59:40 +0800
+
+    feat(examples): ship a runnable render demo with checked output
+    
+    The example renders one diagnostic and prints it; expected.txt holds the real stdout so the README snippet and the checked output cannot drift apart.
+
+commit 5f26ed80fe1242d5867ddebb35f2ce281b33c7a2
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 12:58:42 +0800
+
+    feat(cli): read the compiler json diagnostic format
+    
+    field reads one key of the flat object the compiler prints per line: a string value is decoded escape by escape and a number keeps its decimal digits. display_path reduces a path to its file name so a snippet never repeats a machine directory. span_from_loc turns line:col-line:col into a byte span by walking code points, and render_json returns None for a record without a message.
+
+commit 59d2fb324184f9f677d08af296e86dbf9d47effc
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 12:50:41 +0800
+
+    feat(render_html): wrap the snippet in an escaped html figure
+    
+    escape_html replaces the ampersand first so the entities it introduces stay literal; render_html reuses the plain-text layout instead of rebuilding it, which keeps the two backends in step. Tests pin the escaping order, the caption markup and that source markup cannot escape the pre block.
+
+commit b6faee44b78dc0358854c8cb8352fe7921f55986
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 12:44:38 +0800
+
+    feat(render_ansi): render a diagnostic as a plain-text snippet
+    
+    A header carries severity and code; each label renders its source line with tabs expanded and a caret aligned by display column, so CJK and tab-indented code stay aligned; notes follow as equals lines. Also adds Span accessors, Location accessors and width helpers prefix_width and expand_tabs.
+
+commit 5151781ae7af1b8cb512eac1094aadef160e4987
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 12:40:09 +0800
+
+    feat(width): measure display columns for utf8 text
+    
+    decode_utf8 walks the byte sequence itself; codepoint_width maps control and combining marks to zero and CJK, kana, fullwidth and emoji to two; column_after expands tabs to the next stop and resets on line breaks. Ten white-box tests pin the tables, tab stops, multi-byte advance and out-of-range behaviour.
+
+commit 41c2bccfde041b7212b940bb617e34629894aaf1
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 12:37:57 +0800
+
+    feat(diagnostic): model severity, labelled spans and notes
+    
+    Span is a half-open byte range, Label is focused or context, Diagnostic is immutable with builders that copy the array they extend. Ten white-box tests pin ordering, focused-label lookup, severity naming and builder purity.
+
+commit 4ab4e5851a16e07c3d4c8f7a7b575feb700c29b6
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 12:36:03 +0800
+
+    feat(span): map byte offsets to 1-based line and column
+    
+    LineIndex builds a line table from a UTF-8 buffer. Every offset in 0..=byte_length() maps to Location{line,column}; CRLF and LF agree on line numbering. Nine white-box tests cover the boundaries.
+
+commit c0aaf0861aa757c78397540ec989bd6c3e7f700d
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 12:36:03 +0800
+
+    docs: add design notes, provenance and ADR 0001
+    
+    The README status table lists only implemented code; PORTING.md names the upstream projects and their licenses; ADR 0001 records the crate-per-responsibility layout.
+
+commit d5a75c2b1b670d604cfa209c94ec5caeaa35372b
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-11-15 12:36:03 +0800
+
+    chore: scaffold MoonBit module and crate layout
+    
+    moon.mod declares the MIT license, keywords and repository; CI runs check and test with warnings denied; the composite action installs the toolchain.

@@ -1,0 +1,16 @@
+command: moon build --target native
+exit: -1
+duration_ms: 212
+moon: 
+moon 0.1.20261104 (940aa18 2026-11-04) ~\.moon\bin\moon.exe
+os: Microsoft Windows NT 10.0.26200.0
+date: 2026-12-20T20:16:22+08:00
+
+Error: failed to run build for target Native
+
+Caused by:
+    0: Failed to build a build plan for the modules
+    1: Failed to set C compiler when compiling cp15695540483/errata/examples/autofix_demo@0.5.5
+    2: Windows MSVC direct object native target requires an MSVC compiler/linker driver such as cl.exe or clang-cl.exe
+    3: Windows native backend requires MSVC Build Tools with C++ tools and Windows SDK
+

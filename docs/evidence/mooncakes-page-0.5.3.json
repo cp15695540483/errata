@@ -1,0 +1,25 @@
+{
+  "url": "https://mooncakes.io/docs/cp15695540483/errata@0.5.3",
+  "http_status": 200,
+  "metadata": {
+    "name": "cp15695540483/errata",
+    "version": "0.5.3",
+    "readme": "README.md",
+    "repository": "https://github.com/cp15695540483/errata",
+    "license": "MIT",
+    "keywords": [
+      "fix",
+      "autofix",
+      "diagnostic",
+      "refactor",
+      "developer-tools"
+    ],
+    "description": "Apply machine-applicable fixes safely: refuse overlap, keep order independent, diff before writing. Rendering is delegated to marianoguerra/error-report.",
+    "deps": {
+      "marianoguerra/error-report": "0.1.2",
+      "moonbitlang/x": "0.5.7"
+    },
+    "checksum": "b8f3d1ca1ee4f719f2733256fa489638c2da4ed7e8b7314fd3db24d44d57410b",
+    "created_at": "2026-12-08T11:05:01.939036+00:00"
+  }
+}
