@@ -16,15 +16,16 @@
 | 项目 | 申报书快照 | 当前仓库 | 证据 |
 | --- | --- | --- | --- |
 | 版本号 | “随 @0.5.3 交付” | `moon.mod` 为 0.5.5；mooncakes 最新 0.5.5 | `moon.mod:3`；第 3 节 |
-| HEAD | `da7e595` | `971dd53c`（2026-12-20 19:03:24 +0800） | `docs/evidence/git-log-iso.txt` 首行 |
-| 提交总数 | 61 | **67** | `docs/evidence/commit-count.txt`（`git rev-list --count HEAD`） |
+| HEAD | `da7e595` | 测量时 `971dd53c`（2026-12-20 19:03:24 +0800）；本证据提交把 HEAD 推进到 `d575a44` | `docs/evidence/git-log-iso.txt` 首行为 `971dd53c`；`d575a44` 只改文档与示例，见第 4 节 |
+| 提交总数 | 61 | **67**（`971dd53c`）；本证据提交后为 **68** | `docs/evidence/commit-count.txt`（`git rev-list --count 971dd53c`） |
 | tag | 无 v0.5.3 | `v0.5.3`→`b97c74b`、`v0.5.4`→`da7e595`、`v0.5.5`→`1283cc0` | 本节下文 |
 | 白盒测试 | 65 passed | 66 passed（三目标） | 第 5 节 |
 | 烟测 | 41 passed | 48 assertions | 第 5 节 |
 | CI | run `50061169098` | 该 run 结论 success；另有 `50616796697`（`971dd53c`） | 第 4 节 |
 
 `da7e595` 实测就是 61 条（`git rev-list --count da7e595` = 61），申报书数字在快照时刻
-准确；其后 `519c9df`、`7ccc486`、`1283cc0`、`d05f830`、`057c2ee`、`971dd53c` 各 +1。
+准确；其后 `519c9df`、`7ccc486`、`1283cc0`、`d05f830`、`057c2ee`、`971dd53c` 各 +1，
+`d575a44`（本证据提交）再 +1，共 68 条。
 
 ### v0.5.3 的基线提交与补打 tag
 
@@ -95,13 +96,16 @@
 | --- | --- | --- | --- | --- |
 | https://github.com/cp15695540483/errata/actions/runs/50061169098 | `da7e595` | 2026-12-17T13:13:32Z | success | check (native)/(js)/(wasm-gc)、e2e 全部 success |
 | https://github.com/cp15695540483/errata/actions/runs/50616796697 | `971dd53c` | 2026-12-20T11:03:28Z | success | 同上，全部 success |
+| https://github.com/cp15695540483/errata/actions/runs/50624964892 | `d575a44` | 2026-12-20T12:26:31Z | success | 同上，全部 success（本证据提交） |
 
 - 两个 run 的 `status`/`conclusion`/`headSha` 与四个作业的逐步结果存为
   `docs/evidence/ci-50061169098.json`、`docs/evidence/ci-50616796697.json`（`gh run view
   --json status,conclusion,headSha,jobs`）。
 - 申报书引用的 `50061169098` 现在可访问，结论 success；`971dd53c` 的 run 是当前 HEAD 的
   最新完整运行。
-- 本文件所在提交的 CI 运行：`<RUN_A_URL>`（见第 11 节回填）。
+- 本文件所在提交的 CI 运行：https://github.com/cp15695540483/errata/actions/runs/50624964892
+  （`d575a44`，2026-12-20T12:26:31Z，结论 success，四个作业全部 success；原始 JSON 为
+  `docs/evidence/ci-d575a44.json`）。
 
 ## 5. 测试计数
 
@@ -220,8 +224,10 @@ cannot write examples/vignette/rollback/q.mbt
   的补打与发布时间证明也写在其中。
 - 提交集中在 2026-11-15 至 2026-12-20 的 16 个日期；Issues 1 条（已关闭）、PR 0 条。
   后续修复按 issue → PR 走，不重写历史。
-- 本文件首次随提交 `<COMMIT_A_SHA>` 入库；该提交的 CI：
-  `<RUN_A_URL>`，四作业结论见 `docs/evidence/ci-runa.json`。
+- 本文件首次随提交 `d575a44fc9a963ff73ff9c2b6c5d7d41067930c8` 入库；该提交的 CI：
+  https://github.com/cp15695540483/errata/actions/runs/50624964892，结论 success
+  （check (native)/(js)/(wasm-gc)、e2e 四个作业均 success），原始 JSON 为
+  `docs/evidence/ci-d575a44.json`。
 
 ## 12. 待补清单（与整改项 1–13 对应）
 

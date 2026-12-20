@@ -1,3 +1,11 @@
+commit d575a44fc9a963ff73ff9c2b6c5d7d41067930c8
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-20 20:27:32 +0800
+
+    docs: rebuild the evidence index and make the examples replayable
+    
+    Record the 0.5.3-0.5.5 differences, package hashes, CI runs and a clean Linux run; add DEVLOG; mark examples/ as -text so byte-offset manifests survive a CRLF checkout; re-record the demo from the current tree.
+
 commit 971dd53cf1feab1c4cbffa31fd61c68a13242a8f
 Author: errata <cp15695540483@users.noreply.github.com>
 Date:   2026-12-20 19:03:24 +0800
