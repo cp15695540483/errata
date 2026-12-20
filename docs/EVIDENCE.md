@@ -97,6 +97,7 @@
 | https://github.com/cp15695540483/errata/actions/runs/50061169098 | `da7e595` | 2026-12-17T13:13:32Z | success | check (native)/(js)/(wasm-gc)、e2e 全部 success |
 | https://github.com/cp15695540483/errata/actions/runs/50616796697 | `971dd53c` | 2026-12-20T11:03:28Z | success | 同上，全部 success |
 | https://github.com/cp15695540483/errata/actions/runs/50624964892 | `d575a44` | 2026-12-20T12:26:31Z | success | 同上，全部 success（本证据提交） |
+| https://github.com/cp15695540483/errata/actions/runs/50625130671 | `a3595c1` | 2026-12-20 | success | 同上，全部 success（CI 回填提交） |
 
 - 两个 run 的 `status`/`conclusion`/`headSha` 与四个作业的逐步结果存为
   `docs/evidence/ci-50061169098.json`、`docs/evidence/ci-50616796697.json`（`gh run view
