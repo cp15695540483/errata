@@ -58,9 +58,24 @@
 - 这条缺陷只影响“用字节偏移的示例夹具在 Windows 默认配置下重放”，不影响库的
   安全检查逻辑；已在 README 的 Requirements 写明。
 
+### 证据补齐第二轮（2026-12-20）
+
+- 场景 2、3 在内容 HEAD `bb255ff` 上重跑，为不污染工作区，把工作树复制到仓库外临时目录，
+  fixtures 按字节复制；日志 `docs/evidence/scenario-2-ci-bot-head.txt`、
+  `scenario-3-migration-head.txt`。
+- 比对 0.5.5 包与 HEAD：`crates/` + `cmd/` 23 个文件逐个 SHA-256 相同；
+  `docs/evidence/package-0.5.5-vs-HEAD.txt`。随后 6 个提交只改文档、示例与工具，0.5.6
+  未发布。
+- 新增 `docs/submission/`（仍为空，待参赛者本人补回执与群截图）与
+  `docs/evidence/official-site-check.md`（官网正文已抓取，逐栏人工核对未完成）。
+- 缺口开 issue #2；上面这批文档改动走 PR #3（rebase 合并），之后 `620579a` 为内容
+  HEAD，71 条提交，CI run 50636851915 四作业 success。
+- 最终复跑记录 `docs/evidence/final-verification.txt`：check 0，wasm-gc/js 各 66/66，
+  e2e 48/48，demo 0；本机 native 仍因缺 MSVC 失败。
+
 ## 过程记录与后续流程
 
-- Issues：1 条（`Record the directory-occupied backup path as the portable write-failure
-  construct`，已关闭，2026-12-18）；Pull Request：0 条。
-- 提交集中在 2026-11-15 至 2026-12-20 的 16 个日期，属于单人顺序开发，没有分支合并。
+- Issues：2 条（#1 已关闭；#2 记录报名回执与群记录缺失，开启中）；Pull Request：
+  1 条（#3，已 rebase 合并）。
+- 提交集中在 2026-11-15 至 2026-12-20 的 16 个日期，属于单人顺序开发。
 - 后续修复从 issue 开始、经 PR 合并，不再直接往 `main` 推；本文件不追溯改写既有提交。

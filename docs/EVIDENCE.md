@@ -16,16 +16,18 @@
 | 项目 | 申报书快照 | 当前仓库 | 证据 |
 | --- | --- | --- | --- |
 | 版本号 | “随 @0.5.3 交付” | `moon.mod` 为 0.5.5；mooncakes 最新 0.5.5 | `moon.mod:3`；第 3 节 |
-| HEAD | `da7e595` | 代码 HEAD `bb255ff`（70 条，2026-12-20）；其后只有文档提交 | `docs/evidence/git-log-iso.txt`；`bb255ff` 是最后一条改源码以外的收尾提交 |
-| 提交总数 | 61 | **70**（`bb255ff`） | `docs/evidence/commit-count.txt`；`git rev-list --count bb255ff` = 70 |
+| HEAD | `da7e595` | 内容 HEAD `620579a`（71 条，2026-12-20T14:22Z）；其后只有文档/证据提交 | `docs/evidence/git-log-iso.txt`；`620579a` 是 PR #3 合并后的主分支提交 |
+| 提交总数 | 61 | **71**（`620579a`） | `docs/evidence/commit-count.txt`；`git rev-list --count 620579a` = 71 |
 | tag | 无 v0.5.3 | `v0.5.3`→`b97c74b`、`v0.5.4`→`da7e595`、`v0.5.5`→`1283cc0` | 本节下文 |
 | 白盒测试 | 65 passed | 66 passed（三目标） | 第 5 节 |
 | 烟测 | 41 passed | 48 assertions | 第 5 节 |
-| CI | run `50061169098` | 该 run 结论 success；另有 `50616796697`（`971dd53c`） | 第 4 节 |
+| CI | run `50061169098`（`da7e595`） | 同 run 结论 success；最新完整运行为 `50636851915`（`620579a`，四作业 success） | 第 4 节 |
 
 `da7e595` 实测就是 61 条（`git rev-list --count da7e595` = 61），申报书数字在快照时刻
-准确；其后 `519c9df`、`7ccc486`、`1283cc0`、`d05f830`、`057c2ee`、`971dd53c` 各 +1，
-`d575a44`（本证据提交）再 +1，共 68 条。
+准确；其后 `519c9df`、`7ccc486`、`1283cc0`、`d05f830`、`057c2ee`、`971dd53c`、
+`d575a44`、`a3595c1`、`bb255ff`、`620579a` 各 +1，共 71 条。最后一条 `620579a` 是
+PR #3 合并后的证据提交；只改 `docs/`、`examples/` 与 `CHANGELOG.md`，`crates/`、`cmd/`
+未改。本文件自身的后续更新同样只改文档，不改代码，也不改上面的结论数字。
 
 ### v0.5.3 的基线提交与补打 tag
 
@@ -59,6 +61,10 @@
 - 此前的 `git ls-remote` 凭据失败，原因是 `gh` 的活动账号不是 `cp15695540483`；
   `gh auth switch --user cp15695540483` 之后 `git fetch`、`git ls-remote` 均成功。
 - 证据：第 1 节的日志文件与计数文件。
+- 2026-12-20 之后本地与远端再次统一：PR #3 以 rebase 方式合并，`git pull --ff-only`
+  后本地 HEAD = 远端 main = `620579a293765b5ac957f8bdd09ea61cffaf7d69`，共 71 条，
+  `git status` 无未提交改动。`git ls-remote` 在 `gh auth switch --user cp15695540483`
+  之后可正常执行。
 
 ## 3. mooncakes 发布（0.5.3 / 0.5.4 / 0.5.5）
 
@@ -117,7 +123,14 @@
 | https://github.com/cp15695540483/errata/actions/runs/50616796697 | `971dd53c` | 2026-12-20T11:03:28Z | success | 同上，全部 success |
 | https://github.com/cp15695540483/errata/actions/runs/50624964892 | `d575a44` | 2026-12-20T12:26:31Z | success | 同上，全部 success（本证据提交） |
 | https://github.com/cp15695540483/errata/actions/runs/50625130671 | `a3595c1` | 2026-12-20 | success | 同上，全部 success（CI 回填提交） |
+| https://github.com/cp15695540483/errata/actions/runs/50636851915 | `620579a` | 2026-12-20T14:22:13Z | success | check (js)/(native)/(wasm-gc)、e2e 全部 success |
 
+- 最新一次完整运行是 `50636851915`（`620579a`）：`gh run view --json
+  status,conclusion,headSha,jobs` 返回 `completed/success`，四个作业
+  `check (js)`、`check (native)`、`check (wasm-gc)`、`e2e` 均为 `completed/success`。
+  该 run 的作业列表见 https://github.com/cp15695540483/errata/actions/runs/50636851915。
+- 本文件在此之后还有一次只改文档的提交；它的 CI 由 Actions 在推送后生成，本文件不预先
+  声明其结论，运行列表见 https://github.com/cp15695540483/errata/actions?query=branch%3Amain。
 - 两个 run 的 `status`/`conclusion`/`headSha` 与四个作业的逐步结果存为
   `docs/evidence/ci-50061169098.json`、`docs/evidence/ci-50616796697.json`（`gh run view
   --json status,conclusion,headSha,jobs`）。
@@ -146,6 +159,11 @@
   也就是说这些数字对应**不同提交**，不是同一版本上的矛盾。
 - 本机没有 MSVC，`native` 只在 CI 与第 10 节的 Linux 云主机上跑；上面最后一行是如实记录
   的失败输出，不是“已验证”。
+- 2026-12-20 的最终复跑（内容 HEAD `620579a`）与上表一致：`moon check --deny-warn`
+  exit 0；`moon test --target wasm-gc --deny-warn` 与 `--target js` 各 66 passed /
+  0 failed；`bash tools/e2e.sh` 48 passed / 48 assertions，exit 0；`moon run
+  examples/autofix_demo` exit 0；`moon test --target native --deny-warn` 在本机 exit
+  -1，报缺 MSVC。原始记录 `docs/evidence/final-verification.txt`。
 
 ## 6. 三个场景（在 HEAD `bb255ff` 重跑，2026-12-20）
 
@@ -274,7 +292,7 @@ cannot write examples/vignette/rollback/q.mbt
 | 5 | 报名表回执、群加入记录 | **待补**：缺回执与群截图（第 9 节） |
 | 6 | README 三个场景与运行日志 | 已提供：README 三场景小节 + `docs/evidence/scenario-*.txt`（第 6 节） |
 | 7 | 测试数字 66/48 | 已按实测更新 README 与本节（第 5 节），差异原因已说明 |
-| 8 | CI 证据 | 已提供：`50061169098` 与 `50616796697` 的 JSON（第 4 节） |
+| 8 | CI 证据 | 已提供：`50061169098`、`50616796697`、`50636851915`（`620579a`，四作业 success）的 JSON/链接（第 4 节） |
 | 9 | 干净环境复现 | 已提供：Linux 云主机日志（第 10 节）；首次依赖解析失败也已记录 |
 | 10 | 演示材料 | 已重录并标注日期与 commit（第 8 节） |
 | 11 | 过程记录 | 已提供 `docs/DEVLOG.md`；Issues 2（1 关闭、1 开启）/ PR 0 如实记录；缺口走 issue #2 |
