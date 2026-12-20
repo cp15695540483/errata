@@ -14,7 +14,7 @@
 | 安装命令 | `README.md:50` `moon add cp15695540483/errata@0.5.5` |
 | 最终发布提交 | `1283cc0031adb8a4a0f98320137b7265a015d383`（`release: 0.5.5`，2026-12-19 20:42:29 +0800） |
 | 最终 tag | `v0.5.5`（annotated，tag 对象 `ed089397e2150a69adb04552baa972c20db9ddb8`，2026-12-19 21:10:59 +0800）→ 指向 `1283cc0` |
-| 提交总数 | 64（截至 `1283cc0`，`git rev-list --count 1283cc0`）；本文件加入后 65；第 12 节的 CI 回填提交后 66（最终 HEAD） |
+| 提交总数 | 64（截至 `1283cc0`，`git rev-list --count 1283cc0`）；本文件加入后 65；第 12 节的 CI 回填提交后 66；场景夹具提交后 67（最终 HEAD） |
 | 分支 / 远程 | `main` / https://github.com/cp15695540483/errata |
 | 提交作者 | 全部提交为 `errata <cp15695540483@users.noreply.github.com>` |
 
@@ -159,10 +159,10 @@ $ moon run cmd/errata -- snapshot examples/demo.mbt
 28ed80cf37c678b5
 $ # 清单：examples/demo.mbt	8	1	y	28ed80cf37c678b5
 $ # 把 examples/demo.mbt 改成 let y = z + 1 之后：
-$ moon run cmd/errata -- fix _build/vignette/demo-snapshot.tsv
+$ moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv
 refused examples/demo.mbt: the file changed since this fix set was produced
 0 applied, 1 refused, 0 failed
-$ moon run cmd/errata -- fix _build/vignette/demo-snapshot.tsv --write
+$ moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv --write
 refused examples/demo.mbt: the file changed since this fix set was produced
 0 applied, 1 refused, 0 failed
 $ cat examples/demo.mbt
@@ -170,44 +170,43 @@ let y = z + 1
 ```
 
 结论：在 0.5.5 的 CLI 上，申报书场景 2 的三种行为（dry-run 打印 diff、`--write`
-落盘、重复运行报 `unchanged` 或 `stale`）逐条成立。测试清单放在
-`_build/vignette/`（被 `.gitignore` 忽略），不进入仓库。
+落盘、重复运行报 `unchanged` 或 `stale`）逐条成立。测试清单 `examples/vignette/demo-snapshot.tsv` 随仓库提交（示例输入）。
 
 ## 7. 三个场景
 
-每个场景都在 `1283cc0` 的树上用真实文件跑过，输入放在 `_build/vignette/`
-（不进仓库），命令可原样复现。
+每个场景都在 `1283cc0` 的树上用真实文件跑过，输入已提交在 `examples/vignette/`，
+命令可原样复现；跑 `--write` 后如需重放，先 `git checkout -- examples/vignette` 恢复初始输入。
 
 ### 场景 1：linter 自动修复
 
-输入 `_build/vignette/linter/src.mbt` = `let total = old + 1`，linter 建议把
+输入 `examples/vignette/linter/src.mbt` = `let total = old + 1`，linter 建议把
 第 12 字节起的 3 字节 `old` 换成 `new`，清单第五列写 `snapshot` 值
 `f1bc86a0dcbda1a2`。
 
 ```
-$ moon run cmd/errata -- fix _build/vignette/linter/fixes.tsv
---- _build/vignette/linter/src.mbt
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
+--- examples/vignette/linter/src.mbt
 @@ -1,1 +1,1 @@
 -let total = old + 1
 +let total = new + 1
 
 
 1 applied, 0 refused, 0 failed
-$ moon run cmd/errata -- fix _build/vignette/linter/fixes.tsv --write
-fixed _build/vignette/linter/src.mbt
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
+fixed examples/vignette/linter/src.mbt
 1 applied, 0 refused, 0 failed
-$ cat _build/vignette/linter/src.mbt
+$ cat examples/vignette/linter/src.mbt
 let total = new + 1
 ```
 
 落地后同一清单再跑，因为文件已变而整组拒绝，不会按旧偏移改错位置：
 
 ```
-$ moon run cmd/errata -- fix _build/vignette/linter/fixes.tsv
-refused _build/vignette/linter/src.mbt: the file changed since this fix set was produced
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
+refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
 0 applied, 1 refused, 0 failed
-$ moon run cmd/errata -- fix _build/vignette/linter/fixes.tsv --write
-refused _build/vignette/linter/src.mbt: the file changed since this fix set was produced
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
+refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
 0 applied, 1 refused, 0 failed
 ```
 
@@ -228,18 +227,18 @@ Total tests: 5, passed: 5, failed: 0.
 
 ### 场景 3：批量迁移
 
-输入两个文件：`_build/vignette/mig/a.mbt` = `let a = old + 1`，
-`_build/vignette/mig/b.mbt` = `let b = old + 1` + 换行 + `let c = old + 2`；清单
+输入两个文件：`examples/vignette/mig/a.mbt` = `let a = old + 1`，
+`examples/vignette/mig/b.mbt` = `let b = old + 1` + 换行 + `let c = old + 2`；清单
 三行，`b.mbt` 出现两次（第 8 与第 24 字节）。
 
 ```
-$ moon run cmd/errata -- fix _build/vignette/mig/fixes.tsv
---- _build/vignette/mig/a.mbt
+$ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv
+--- examples/vignette/mig/a.mbt
 @@ -1,1 +1,1 @@
 -let a = old + 1
 +let a = new + 1
 
---- _build/vignette/mig/b.mbt
+--- examples/vignette/mig/b.mbt
 @@ -1,2 +1,2 @@
 -let b = old + 1
 -let c = old + 2
@@ -247,9 +246,9 @@ $ moon run cmd/errata -- fix _build/vignette/mig/fixes.tsv
 +let c = new + 2
 
 2 applied, 0 refused, 0 failed
-$ moon run cmd/errata -- fix _build/vignette/mig/fixes.tsv --write
-fixed _build/vignette/mig/a.mbt
-fixed _build/vignette/mig/b.mbt
+$ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv --write
+fixed examples/vignette/mig/a.mbt
+fixed examples/vignette/mig/b.mbt
 2 applied, 0 refused, 0 failed
 ```
 
@@ -260,13 +259,13 @@ fixed _build/vignette/mig/b.mbt
 写入失败），第一个文件被还原，第二个文件保持原样：
 
 ```
-$ moon run cmd/errata -- fix _build/vignette/rollback/fixes.tsv --write
-fixed _build/vignette/rollback/p.mbt
-cannot write _build/vignette/rollback/q.mbt
+$ moon run cmd/errata -- fix examples/vignette/rollback/fixes.tsv --write
+fixed examples/vignette/rollback/p.mbt
+cannot write examples/vignette/rollback/q.mbt
 0 applied, 0 refused, 1 failed (rolled back 1 file(s))
-$ cat _build/vignette/rollback/p.mbt
+$ cat examples/vignette/rollback/p.mbt
 let p = old + 1
-$ cat _build/vignette/rollback/q.mbt
+$ cat examples/vignette/rollback/q.mbt
 let q = old + 1
 ```
 
@@ -364,3 +363,13 @@ error[4014]: Expr Type Mismatch
   （`git rev-parse HEAD`），其树与第 65 条只差本节这段文字。
 - 最终发布内容仍是 `1283cc0` 与 tag `v0.5.5`；第 65、66 条提交只新增本文件与本节，
   不改变库、CLI 或测试。
+
+## 13. 场景输入夹具（随仓库提交）
+
+- 场景 1/2/3 与快照拒绝的输入已作为示例夹具提交到 `examples/vignette/`：
+  - `examples/vignette/linter/src.mbt`、`examples/vignette/linter/fixes.tsv`（第五列快照 `f1bc86a0dcbda1a2`）
+  - `examples/vignette/mig/a.mbt`、`examples/vignette/mig/b.mbt`、`examples/vignette/mig/fixes.tsv`
+  - `examples/vignette/rollback/p.mbt`、`examples/vignette/rollback/q.mbt`、`examples/vignette/rollback/fixes.tsv`
+  - `examples/vignette/demo-snapshot.tsv`（快照 `28ed80cf37c678b5`）
+- `examples/vignette/linter/src.mbt` 按快照计算时的原始字节保存：**文件末尾没有换行**（`moon run cmd/errata -- snapshot examples/vignette/linter/src.mbt` 输出 `f1bc86a0dcbda1a2`）；不要用编辑器保存时自动补换行。
+- 上述文件随本文件所在提交（第 67 条）一起入库；干净 clone 可直接按第 6、7 节命令重放；`--write` 会改写文件，重放前用 `git restore examples/vignette` 恢复。

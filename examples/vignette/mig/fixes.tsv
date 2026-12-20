@@ -1,0 +1,4 @@
+# batch rename old -> new
+examples/vignette/mig/a.mbt	8	3	new
+examples/vignette/mig/b.mbt	8	3	new
+examples/vignette/mig/b.mbt	24	3	new
