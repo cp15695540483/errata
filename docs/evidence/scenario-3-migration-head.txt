@@ -1,0 +1,56 @@
+# scenario 3 re-run at HEAD bb255ffe0ba3095995fdf23bba4d8a40af4b82ca on 2026-12-20, in a copy of the worktree (original tree untouched)
+inputs: a.mbt 16 bytes LF, b.mbt 32 bytes LF
+let a = old + 1
+
+let b = old + 1
+let c = old + 2
+
+manifest:
+# batch rename old -> new
+examples/vignette/mig/a.mbt	8	3	new
+examples/vignette/mig/b.mbt	8	3	new
+examples/vignette/mig/b.mbt	24	3	new
+
+$ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv
+--- examples/vignette/mig/a.mbt
+@@ -1,1 +1,1 @@
+-let a = old + 1
++let a = new + 1
+ 
+
+--- examples/vignette/mig/b.mbt
+@@ -1,2 +1,2 @@
+-let b = old + 1
+-let c = old + 2
++let b = new + 1
++let c = new + 2
+ 
+
+2 applied, 0 refused, 0 failed
+[exit 0]
+
+$ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv --write
+fixed examples/vignette/mig/a.mbt
+fixed examples/vignette/mig/b.mbt
+2 applied, 0 refused, 0 failed
+[exit 0]
+
+files after write:
+let a = new + 1
+
+let b = new + 1
+let c = new + 2
+
+leftover backups: none
+# rollback: block the second file's backup path with a directory
+$ moon run cmd/errata -- fix examples/vignette/rollback/fixes.tsv --write
+fixed examples/vignette/rollback/p.mbt
+cannot write examples/vignette/rollback/q.mbt
+0 applied, 0 refused, 1 failed (rolled back 1 file(s))
+[exit 0]
+
+files after failed write:
+let p = old + 1
+
+let q = old + 1
+

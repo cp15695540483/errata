@@ -2,6 +2,21 @@
 
 The format follows Keep a Changelog and the project uses Semantic Versioning.
 
+## Unreleased
+
+### Docs
+
+- Re-ran scenarios 2 and 3 against the current tree in a copy outside the
+  repository, with date and commit recorded in the logs (see
+  `docs/EVIDENCE.md` section 6).
+- Proved that the published 0.5.5 package's `crates/` and `cmd/` bytes equal the
+  current HEAD, and that the six commits after 0.5.5 only touched docs, examples
+  and tools (`docs/evidence/package-0.5.5-vs-HEAD.txt`).
+- Added `docs/submission/` (still empty pending the participant's own receipts),
+  `docs/evidence/official-site-check.md` (fetched text plus rule differences,
+  manual check not completed) and issue #2 for the missing registration records.
+- No library or CLI code changed in these commits.
+
 ## 0.5.5
 
 ### Fixed
