@@ -1,0 +1,32 @@
+# Final local verification
+date: 2026-12-20 22:24:35 +08:00
+commit: 620579a293765b5ac957f8bdd09ea61cffaf7d69
+moon: moon 0.1.20261104 (940aa18 2026-11-04)
+shell: PowerShell 7.6.4 ; bash: C:\Program Files\Git\bin\bash.exe
+
+## moon check --deny-warn
+exit=0
+(no output)
+
+## moon test --target wasm-gc --deny-warn
+exit=0
+Total tests: 66, passed: 66, failed: 0.
+
+## moon test --target js --deny-warn
+exit=0
+Total tests: 66, passed: 66, failed: 0.
+
+## moon test --target native --deny-warn (Windows, no MSVC)
+exit=-1
+Windows MSVC direct object native target requires an MSVC compiler/linker driver such as cl.exe or clang-cl.exe
+Windows native backend requires MSVC Build Tools with C++ tools and Windows SDK
+
+## bash tools/e2e.sh
+exit=0
+e2e: MINGW64_NT-10.0-26200 uid=197611 elevated=0
+48 passed, 0 failed, 0 skipped (48 assertions)
+
+## moon run examples/autofix_demo
+exit=0
+applied: let y = y + 1
+refused: fixes 0 and 1 overlap

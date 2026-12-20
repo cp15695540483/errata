@@ -1,3 +1,21 @@
+commit 620579a293765b5ac957f8bdd09ea61cffaf7d69
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-20 22:23:00 +0800
+
+    docs: re-run scenarios at HEAD and prove the 0.5.5 package sources (#2)
+
+commit bb255ffe0ba3095995fdf23bba4d8a40af4b82ca
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-20 20:30:40 +0800
+
+    docs: record the CI run of the backfill commit
+
+commit a3595c1dbecc184d79c3e1e44b80df80f83a16e6
+Author: errata <cp15695540483@users.noreply.github.com>
+Date:   2026-12-20 20:29:20 +0800
+
+    docs: record the CI run of the evidence commit
+
 commit d575a44fc9a963ff73ff9c2b6c5d7d41067930c8
 Author: errata <cp15695540483@users.noreply.github.com>
 Date:   2026-12-20 20:27:32 +0800
