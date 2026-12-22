@@ -1,0 +1,112 @@
+# 全新目录复现日志（HEAD 6723b13）
+
+- 日期：2026-12-22 17:28–17:40 +0800
+- 主机：Windows（本地 PC，PowerShell 7.6.4），Git Bash C:\Program Files\Git\bin\bash.exe
+- MoonBit 工具链：moon 0.1.20261104 (940aa18 2026-11-04)
+- 克隆：git clone --branch main https://github.com/cp15695540483/errata.git <临时目录>，exit 0，4.9s，
+  HEAD = 6723b131bc57ebc327c9285c24982f7db21bb102，工作区干净
+- 依赖解析：moon update，exit 0，12.2s（全新 registry；此前 Linux 云主机不 update 会报
+  module was not found in the registry）
+- 命令与结果：
+  | 命令 | 退出码 | 耗时 | 实测输出 |
+  | --- | --- | --- | --- |
+  | moon check --deny-warn | 0 | 1.6s | Finished. moon: ran 18 tasks, now up to date |
+  | moon test --deny-warn | 0 | 1.6s | Total tests: 66, passed: 66, failed: 0. |
+  | moon test --target wasm-gc --deny-warn | 0 | 1.6s | 66/66/0 |
+  | moon test --target js --deny-warn | 0 | 2.1s | 66/66/0 |
+  | moon test --target native --deny-warn | -1 | 0.3s | Windows native backend requires MSVC Build Tools with C++ tools and Windows SDK（本机无 MSVC，非代码缺陷；native 由 CI Ubuntu 作业覆盖） |
+  | bash tools/e2e.sh | 0 | 13.8s | 48 passed, 0 failed, 0 skipped (48 assertions) |
+  | moon run examples/autofix_demo | 0 | 0.4s | applied: let y = y + 1 / refused: fixes 0 and 1 overlap |
+
+## 三个场景（同一干净目录，每次先 git checkout -- examples）
+=== scenario 1 (HEAD 6723b13) ===
+$ git checkout -- examples (exit 0)
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
+--- examples/vignette/linter/src.mbt
+@@ -1,1 +1,1 @@
+-let total = old + 1
++let total = new + 1
+
+1 applied, 0 refused, 0 failed
+[exit 0]
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
+fixed examples/vignette/linter/src.mbt
+1 applied, 0 refused, 0 failed
+[exit 0]
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv  (re-run after write)
+refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+[exit 0]
+=== scenario 2 ===
+$ git checkout -- examples (exit 0)
+$ moon run cmd/errata -- fix examples/fixes.tsv
+--- examples/demo.mbt
+@@ -1,1 +1,1 @@
+-let y = x + 1
++let y = y + 1
+ 
+
+1 applied, 0 refused, 0 failed
+[exit 0]
+$ moon run cmd/errata -- fix examples/fixes.tsv --write
+fixed examples/demo.mbt
+1 applied, 0 refused, 0 failed
+[exit 0]
+$ moon run cmd/errata -- fix examples/fixes.tsv
+unchanged examples/demo.mbt
+0 applied, 0 refused, 0 failed
+[exit 0]
+$ moon run cmd/errata -- snapshot examples/demo.mbt
+730e0033f0e77f5d
+[exit 0]
+outside edit: appended one line to examples/demo.mbt
+$ moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv
+refused examples/demo.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+[exit 0]
+$ moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv --write
+refused examples/demo.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+[exit 0]
+=== scenario 3 ===
+$ git checkout -- examples (exit 0)
+$ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv
+--- examples/vignette/mig/a.mbt
+@@ -1,1 +1,1 @@
+-let a = old + 1
++let a = new + 1
+ 
+
+--- examples/vignette/mig/b.mbt
+@@ -1,2 +1,2 @@
+-let b = old + 1
+-let c = old + 2
++let b = new + 1
++let c = new + 2
+ 
+
+2 applied, 0 refused, 0 failed
+[exit 0]
+$ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv --write
+fixed examples/vignette/mig/a.mbt
+fixed examples/vignette/mig/b.mbt
+2 applied, 0 refused, 0 failed
+[exit 0]
+backup left behind? False
+a.mbt sha256=78E1918D48B092DBF14549B55F321E876AD9E2C63E3F3A2FF19DF67BD02D7AD4
+$ mkdir examples/vignette/rollback/q.mbt.errata-backup (blocks backup write)
+$ moon run cmd/errata -- fix examples/vignette/rollback/fixes.tsv --write
+fixed examples/vignette/rollback/p.mbt
+cannot write examples/vignette/rollback/q.mbt
+0 applied, 0 refused, 1 failed (rolled back 1 file(s))
+[exit 0]
+p.mbt sha256=7037D8B0C9401E734848B056B4A9995333D94D9B4259589A9B1D2E834D553B59 (should equal committed let p = old + 1
+)
+
+## 观测到的副作用（如实记录）
+
+- 运行 moon run / moon test 会重写三个被跟踪的 pkg.generated.mbti（cmd/errata、crates/fix、
+  crates/moonc），git status 显示 3 个 M。这是工具链生成文件的版本差异，不是三个场景造成；
+  git checkout -- . 可还原。复现时若要"工作区干净"需注意这一点。
+- 场景 3 的失败构造用目录占住 q.mbt.errata-backup；删除该目录并 git checkout -- examples 后
+  工作区除上述 3 个 .mbti 外无改动。

@@ -73,6 +73,22 @@
 - 最终复跑记录 `docs/evidence/final-verification.txt`：check 0，wasm-gc/js 各 66/66，
   e2e 48/48，demo 0；本机 native 仍因缺 MSVC 失败。
 
+### 证据补齐第三轮（2026-12-22）
+
+- 匿名浏览器逐页打开仓库、run 50637254941、PR #3/#4、issue #2 与 mooncakes 三个版本页，
+  截图与访问时间存 `docs/evidence/browser/`、`browser-check.md`；此前 `api.github.com`
+  本地请求失败的问题不再影响页面级核验。
+- `gh run view 50637254941` 存 `docs/evidence/ci-50637254941.json`：HEAD 6723b13，四作业
+  check(wasm-gc/js/native)+e2e 均 success。提交标题 `(#2)` 是 issue 编号，PR 实际是 #3，
+  已在 EVIDENCE 第 4 节对齐。
+- 官网逐栏核对：17 栏对照表 + 4 条口径差异（群昵称、350/500 章程内部版本差、季度奖金、
+  MoonBit365 注册），截图 `browser/official-site.png`。
+- 全新目录克隆 6723b13：clone 4.9s、moon update 12.2s、check 1.6s、三目标 66/66、
+  e2e 48/48（13.8s）、demo 0；native 因本机无 MSVC 失败。三个场景在同一干净目录重放，
+  含 --write、unchanged、stale 与回滚。日志 `docs/evidence/clean-clone-6723b13.log`。
+- 发现运行 moon run/test 会改写 3 个被跟踪的 pkg.generated.mbti，已在日志中如实记录，
+  未把“工作区干净”写成无条件成立。
+
 ## 过程记录与后续流程
 
 - Issues：2 条（#1 已关闭；#2 记录报名回执与群记录缺失，开启中）；Pull Request：

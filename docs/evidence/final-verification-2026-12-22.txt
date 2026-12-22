@@ -1,0 +1,26 @@
+# Final verification 2026-12-22 (working tree on 6723b13)
+
+- date: 2026-12-22 17:52 +0800
+- HEAD: 6723b13 (+ uncommitted docs/evidence edits for this round)
+- moon: moon 0.1.20261104 (940aa18 2026-11-04)
+- shell: PowerShell 7.6.4, bash C:\Program Files\Git\bin\bash.exe
+
+## moon check --deny-warn
+exit=0 seconds=0.6
+Finished. moon: no work to do
+
+## moon test --target wasm-gc --deny-warn
+exit=0 seconds=0.5
+Total tests: 66, passed: 66, failed: 0.
+## moon test --target js --deny-warn
+exit=0 seconds=0.6
+Total tests: 66, passed: 66, failed: 0.
+## bash tools/e2e.sh
+exit=0 seconds=13.7
+
+48 passed, 0 failed, 0 skipped (48 assertions)
+## moon run examples/autofix_demo
+exit=0 seconds=0.3
+applied: let y = y + 1
+refused: fixes 0 and 1 overlap
+
