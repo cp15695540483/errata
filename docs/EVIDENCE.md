@@ -164,7 +164,7 @@ crates cmd` 为空）。用同一个脚本把 0.5.5 包与代码基线 `6723b13`
   `check (wasm-gc)`、`check (native)`、`check (js)`、`e2e`，均为 `completed/success`。
   匿名浏览器打开同一页面：`docs/evidence/browser/ci-run-51020433632.png`（显示 `#57`、
   `99972fb`、`Success`、`49s`）。
-- 最终文档提交 `e908c9a` 的 run 为 `51058288253`（#60）：匿名浏览器页面显示 `e908c9a`、`Status Success`、`46s`、`check (wasm-gc)` / `check (js)` / `check (native)` / `e2e` 四项均绿（截图 `docs/evidence/browser/ci-run-51058288253.png`）；该 run 由推送后生成，未再写回本文件。
+- 最终文档提交 `e908c9a` 的 run 为 `51058288253`（#60）：匿名浏览器页面显示 `e908c9a`、`Status Success`、`46s`、`check (wasm-gc)` / `check (js)` / `check (native)` / `e2e` 四项均绿（截图 `docs/evidence/browser/ci-run-51058288253.png`）；该 run 已写入本文件；写入提交 `5521646` 之后 Actions 会再生成一次 run，结论以 Actions 列表为准。
 - 其后的文档提交 `6fa5de2` 与 `cfe764c` 各生成一次 run：`51057452050` 与 `51057902839`，
   `gh run view` 均返回 `status=completed`、`conclusion=success`，四个作业
   `check (native)`、`check (js)`、`check (wasm-gc)`、`e2e` 全部 success；两提交只改
