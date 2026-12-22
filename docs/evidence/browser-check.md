@@ -3,13 +3,14 @@
 - 浏览器：内置匿名会话（未登录 GitHub / mooncakes），无本地账号凭据。
 - 访问时间：2026-12-22 17:11–20:17 +0800（UTC 09:11–12:17）。
 - 目的：在 `api.github.com` 本地请求失败、仓库在线状态未亲验的情况下，逐页确认公开可访问性。
-- 截图目录：`docs/evidence/browser/`，共 12 张（372×686 或 374×694 的页面截图）。
+- 截图目录：`docs/evidence/browser/`，共 13 张（新增 2026-12-22 23:0x 复核的 `ci-run-51058288253.png`，1256×808）。
 
 | 页面 | URL | 截图 | 页面可见事实 |
 | --- | --- | --- | --- |
 | 仓库首页 | https://github.com/cp15695540483/errata | `browser/repo.png` | 顶部显示 “Sign in”（未登录）；`Public`；`main` 分支；MIT license；Issues 计数 1（仅未关闭） |
 | 提交页 99972fb | https://github.com/cp15695540483/errata/commit/99972fb2147425203710a7eeb4ce8b6f15b5b9df | `browser/commit-99972fb.png` | `Commit 99972fb`；`main(#5)`；`1 parent 6723b13`；`20 files changed +381 -102`；顶部 `Sign in` |
 | CI run 51020433632 | https://github.com/cp15695540483/errata/actions/runs/51020433632 | `browser/ci-run-51020433632.png` | `#57`；`99972fb`；`Status Success`；`49s`；`3 jobs completed` + `e2e 15s` |
+| CI run 51058288253（复核新增） | https://github.com/cp15695540483/errata/actions/runs/51058288253 | `browser/ci-run-51058288253.png` | 2026-12-22 23:0x +0800 匿名会话复核：`#60`；`e908c9a`；`Status Success`；`46s`；`check (wasm-gc)` / `check (js)` / `check (native)` / `e2e` 均绿；顶部 `Sign in` |
 | CI run 50637254941 | https://github.com/cp15695540483/errata/actions/runs/50637254941 | `browser/ci-run-50637254941.png` | 标题 `docs: record the latest CI run and final local verification #55`；`6723b13`；`Status Success`；`53s` |
 | PR #3 | https://github.com/cp15695540483/errata/pull/3 | `browser/pr-3.png` | `Merged`；`cp15695540483 merged 1 commit into main from docs/evidence-ro…`；正文第一行 `Refs #2.` |
 | PR #4 | https://github.com/cp15695540483/errata/pull/4 | `browser/pr-4.png` | `Merged`；`docs/final-evidence` → `main`；正文 `Refs #2` 与 run 50636851915 说明 |
