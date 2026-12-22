@@ -21,7 +21,7 @@
 | tag | 无 v0.5.3 | `v0.5.3`→`b97c74b`、`v0.5.4`→`da7e595`、`v0.5.5`→`1283cc0` | 本节下文 |
 | 白盒测试 | 65 passed | 66 passed（三目标） | 第 5 节 |
 | 烟测 | 41 passed | 48 assertions | 第 5 节 |
-| CI | run `50061169098`（`da7e595`） | 同 run 结论 success；最新完整运行为 `51020433632`（`99972fb`，四作业 success），上一内容基线为 `50637254941`（`6723b13`） | 第 4 节 |
+| CI | run `50061169098`（`da7e595`） | 同 run 结论 success；内容基线 `99972fb` 的完整运行为 `51020433632`（四作业 success）；其后文档提交 `6fa5de2`、`cfe764c` 的 run 为 `51057452050`、`51057902839`，同样四作业 success | 第 4 节 |
 
 `da7e595` 实测就是 61 条（`git rev-list --count da7e595` = 61），申报书数字在快照时刻
 准确；其后 `519c9df`、`7ccc486`、`1283cc0`、`d05f830`、`057c2ee`、`971dd53c`、
@@ -157,12 +157,17 @@ crates cmd` 为空）。用同一个脚本把 0.5.5 包与代码基线 `6723b13`
 | https://github.com/cp15695540483/errata/actions/runs/50637254941 | `6723b13` | 2026-12-20T14:26:04Z | success | check (js)/(native)/(wasm-gc)、e2e 全部 success（上一内容基线） |
 | https://github.com/cp15695540483/errata/actions/runs/51020433632 | `99972fb` | 2026-12-22T09:18:39Z | success | check (js)/(native)/(wasm-gc)、e2e 全部 success（当前 HEAD） |
 
-- 当前 HEAD `99972fb` 的 run 是 `51020433632`（第 57 号运行）；`gh run view 51020433632
+- 内容基线 `99972fb` 的 run 是 `51020433632`（第 57 号运行）；`gh run view 51020433632
   --json status,conclusion,headSha,jobs` 原始结果存为 `docs/evidence/ci-51020433632.json`，
   `status=completed`、`conclusion=success`、`headSha=99972fb…`，四个作业分别为
   `check (wasm-gc)`、`check (native)`、`check (js)`、`e2e`，均为 `completed/success`。
   匿名浏览器打开同一页面：`docs/evidence/browser/ci-run-51020433632.png`（显示 `#57`、
   `99972fb`、`Success`、`49s`）。
+- 其后的文档提交 `6fa5de2` 与 `cfe764c` 各生成一次 run：`51057452050` 与 `51057902839`，
+  `gh run view` 均返回 `status=completed`、`conclusion=success`，四个作业
+  `check (native)`、`check (js)`、`check (wasm-gc)`、`e2e` 全部 success；两提交只改
+  `docs/`、`README.md`、`CHANGELOG.md`。本文件所在的更新提交之后仍会有一次新的 run，
+  结论以 Actions 列表为准，本文件不预先声明。
 - 上一内容基线 `6723b13` 的 run 是 `50637254941`；同类 JSON 存为
   `docs/evidence/ci-50637254941.json`，四个作业同样为 `completed/success`。匿名浏览器页面：
   `docs/evidence/browser/ci-run-50637254941.png`。
@@ -375,7 +380,7 @@ cannot write examples/vignette/rollback/q.mbt
 | --- | --- | --- |
 | 1 | 报名回执与群记录 | **待补：缺飞书问卷提交成功回执、缺赛事群成员截图（昵称=GitHub ID）；需参赛者本人提供打码图**。目录与命名见 `docs/submission/README.md`，issue #2，第 9 节 |
 | 2 | 匿名浏览器核验 | 已提供：12 张页面截图 + 访问时间，`docs/evidence/browser-check.md`、`browser/`（第 4 节） |
-| 3 | HEAD 的 CI | 已提供：当前 `99972fb` 的 run 51020433632、上一内容基线 `6723b13` 的 run 50637254941，两 run 四作业均 success，JSON 在 `docs/evidence/ci-51020433632.json`、`ci-50637254941.json`（第 4 节）；PR #3 与标题 `(#2)` 的编号差异已说明 |
+| 3 | HEAD 的 CI | 已提供：内容基线 `99972fb` 的 run 51020433632、上一内容基线 `6723b13` 的 run 50637254941，两 run 四作业均 success；其后文档提交 `6fa5de2`/`cfe764c` 的 run 51057452050/51057902839 亦为四作业 success，JSON 在 `docs/evidence/ci-51020433632.json`、`ci-50637254941.json`（第 4 节）；PR #3 与标题 `(#2)` 的编号差异已说明 |
 | 4 | 官网逐栏核对 | 已填：17 栏对照表 + 4 条口径差异，`docs/evidence/official-site-check.md`（第 14 节）；Token 条款与组织名称仍待补 |
 | 5 | 版本差异对照 | 已提供：第 1 节表覆盖 0.5.3/`da7e595`/61 条/65/41/`50061169098` → 0.5.5/`99972fb`/73 条/66/48/`51020433632`，并写明 72→73 与 `6723b13`→`99972fb` 只差文档；三个 tag 均标注为事后补打 |
 | 6 | 0.5.5 包与仓库 | 已提供：5 个差异文件逐项说明、9 个 vignette 夹具未随包发布、0.5.6 明确不发布（第 3 节） |
@@ -400,7 +405,7 @@ cannot write examples/vignette/rollback/q.mbt
 | 三版 tag 与提交 | 已提供：第 1 节（三个均为事后补打） |
 | mooncakes 三版页面 / 时间 / checksum | 已提供：第 3 节，页面可直接点开 |
 | 包内容与提交逐文件一致 | 已提供：`docs/evidence/package-0.5.x.txt` |
-| CI 两个 run 与四作业 | 已提供：第 4 节（最新 `51020433632`，`99972fb`；上一基线 `50637254941`） |
+| CI 两个 run 与四作业 | 已提供：第 4 节（内容基线 `51020433632`，`99972fb`；上一基线 `50637254941`） |
 | 本地测试 / e2e / 示例 | 已提供：第 5 节，原始日志在 `docs/evidence/` |
 | 三个场景 | 已提供：第 6 节（`6723b13` 与 `99972fb` 两次干净克隆复现） |
 | 来源披露四项与许可 | 已提供：第 7 节 |
