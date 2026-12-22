@@ -16,6 +16,13 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
   `docs/evidence/official-site-check.md` (fetched text plus rule differences,
   manual check not completed) and issue #2 for the missing registration records.
 - No library or CLI code changed in these commits.
+- Verified the 6723b13 CI run (four jobs success) and recorded it together with anonymous
+  page snapshots of the repository, PRs, issue and mooncakes pages.
+- Filled the official-site checklist section by section and logged four rule differences
+  against the charter; the two unresolved items are listed as pending.
+- Reproduced the full README flow in a fresh clone of 6723b13: 66 tests on wasm-gc and js,
+  48 e2e assertions, the demo, and all three scenarios; native still fails locally without
+  MSVC. Log: `docs/evidence/clean-clone-6723b13.log`.
 
 ## 0.5.5
 
