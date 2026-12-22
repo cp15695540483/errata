@@ -414,7 +414,7 @@ cannot write examples/vignette/rollback/q.mbt
 | Windows 本机 native 构建 | 待补：本机缺 MSVC；native 由 CI 与 Linux 云主机覆盖（第 4、10 节） |
 | 0.5.6 | 不发布：第 3 节已写明 |
 
-## 14. 官网必读信息核对（逐栏完成，部分条目待补）
+## 14. 官网必读信息核对（逐栏填表，部分条目待补）
 
 - 页面：https://moonbitlang.github.io/Hackathon2026/，2026-12-22 17:11 +0800 用匿名浏览器
   读取渲染后正文，截图 `docs/evidence/browser/official-site.png`。
@@ -428,7 +428,7 @@ cannot write examples/vignette/rollback/q.mbt
     自身前后文版本差，官网与“六”一致；
   - 季度/半年度/年度奖金、MVP、赛事年历只见官网，章程未列，登记备查；
   - MoonBit365 注册：官网要求，章程未写，按官网执行。
-- 状态：逐栏对照已完成（本 agent 读取正文 + 逐条对照），**未经第三方复核**；Token 条款/
+- 状态：逐栏已填表（本 agent 读取渲染后正文 + 逐条对照），**未经第三方复核**；Token 条款/
   额度使用方法为独立页面，只看到入口未逐条核对，组织单位/高校名称页面未完整渲染，均列为
-  待补。申报材料不引用具体奖励金额。
+  待补，不写“已核对”。申报材料不引用具体奖励金额。
 
