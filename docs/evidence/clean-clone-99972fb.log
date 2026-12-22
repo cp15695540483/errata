@@ -1,0 +1,196 @@
+# 全新克隆复现 — HEAD 99972fb（2026-12-22 +0800）
+# clone: git clone --branch main https://github.com/cp15695540483/errata.git   exit 0, 131.1s
+# 克隆后 HEAD=99972fb2147425203710a7eeb4ce8b6f15b5b9df，rev-list --count=73，status 为空
+# 机器：Windows，PowerShell 7.6.4，moon 0.1.20261104 (940aa18 2026-11-04)
+
+=== environment ===
+moon 0.1.20261104 (940aa18 2026-11-04)
+
+Feature flags enabled: rr_moon_mod,rr_moon_pkg
+git HEAD 99972fb2147425203710a7eeb4ce8b6f15b5b9df
+git rev-list --count HEAD 73
+powershell 7.6.4
+
+=== moon update ===
+Registry index updated successfully
+Symbols updated successfully
+[exit 0] elapsed=9.2s
+
+=== moon check --deny-warn ===
+$ moon check --deny-warn
+Finished. moon: no work to do
+[exit 0] elapsed=0.3s
+
+=== moon test --deny-warn ===
+$ moon test --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+[exit 0] elapsed=1.8s
+
+=== moon test --target wasm-gc --deny-warn ===
+$ moon test --target wasm-gc --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+[exit 0] elapsed=1.7s
+
+=== moon test --target js --deny-warn ===
+$ moon test --target js --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+[exit 0] elapsed=1.7s
+
+=== moon test --target native --deny-warn ===
+$ moon test --target native --deny-warn
+Error: failed to run test for target Native
+
+Caused by:
+    0: Failed to build a build plan for the modules
+    1: Failed to set C compiler when compiling cp15695540483/errata/examples/autofix_demo@0.5.5
+    2: Windows MSVC direct object native target requires an MSVC compiler/linker driver such as cl.exe or clang-cl.exe
+    3: Windows native backend requires MSVC Build Tools with C++ tools and Windows SDK
+[exit -1] elapsed=0.2s
+
+=== bash tools/e2e.sh ===
+$ bash tools/e2e.sh
+e2e: MINGW64_NT-10.0-26200 uid=197611 elevated=0
+
+48 passed, 0 failed, 0 skipped (48 assertions)
+[exit 0] elapsed=13.0s
+
+=== moon run examples/autofix_demo ===
+$ moon run examples/autofix_demo
+applied: let y = y + 1
+refused: fixes 0 and 1 overlap
+[exit 0] elapsed=0.4s
+
+=== scenario 1 (HEAD 99972fb) ===
+=== git checkout -- examples ===
+$ git checkout -- examples
+
+[exit 0] elapsed=0.1s
+
+=== moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv ===
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
+--- examples/vignette/linter/src.mbt
+@@ -1,1 +1,1 @@
+-let total = old + 1
++let total = new + 1
+
+1 applied, 0 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+=== moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write ===
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
+fixed examples/vignette/linter/src.mbt
+1 applied, 0 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+=== moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv  (re-run after write) ===
+$ moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv  (re-run after write)
+refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+=== scenario 2 ===
+=== git checkout -- examples ===
+$ git checkout -- examples
+
+[exit 0] elapsed=0.1s
+
+=== moon run cmd/errata -- fix examples/fixes.tsv ===
+$ moon run cmd/errata -- fix examples/fixes.tsv
+--- examples/demo.mbt
+@@ -1,1 +1,1 @@
+-let y = x + 1
++let y = y + 1
+ 
+
+1 applied, 0 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+=== moon run cmd/errata -- fix examples/fixes.tsv --write ===
+$ moon run cmd/errata -- fix examples/fixes.tsv --write
+fixed examples/demo.mbt
+1 applied, 0 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+=== moon run cmd/errata -- fix examples/fixes.tsv ===
+$ moon run cmd/errata -- fix examples/fixes.tsv
+unchanged examples/demo.mbt
+0 applied, 0 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+=== moon run cmd/errata -- snapshot examples/demo.mbt ===
+$ moon run cmd/errata -- snapshot examples/demo.mbt
+730e0033f0e77f5d
+[exit 0] elapsed=0.3s
+
+outside edit: appended one line to examples/demo.mbt
+=== moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv ===
+$ moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv
+refused examples/demo.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+=== moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv --write ===
+$ moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv --write
+refused examples/demo.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+=== scenario 3 ===
+=== git checkout -- examples ===
+$ git checkout -- examples
+
+[exit 0] elapsed=0.1s
+
+=== moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv ===
+$ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv
+--- examples/vignette/mig/a.mbt
+@@ -1,1 +1,1 @@
+-let a = old + 1
++let a = new + 1
+ 
+
+--- examples/vignette/mig/b.mbt
+@@ -1,2 +1,2 @@
+-let b = old + 1
+-let c = old + 2
++let b = new + 1
++let c = new + 2
+ 
+
+2 applied, 0 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+=== moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv --write ===
+$ moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv --write
+fixed examples/vignette/mig/a.mbt
+fixed examples/vignette/mig/b.mbt
+2 applied, 0 refused, 0 failed
+[exit 0] elapsed=0.3s
+
+backup left behind? False
+a.mbt sha256=78E1918D48B092DBF14549B55F321E876AD9E2C63E3F3A2FF19DF67BD02D7AD4
+$ mkdir examples/vignette/rollback/q.mbt.errata-backup (blocks backup write)
+=== moon run cmd/errata -- fix examples/vignette/rollback/fixes.tsv --write ===
+$ moon run cmd/errata -- fix examples/vignette/rollback/fixes.tsv --write
+fixed examples/vignette/rollback/p.mbt
+cannot write examples/vignette/rollback/q.mbt
+0 applied, 0 refused, 1 failed (rolled back 1 file(s))
+[exit 0] elapsed=0.3s
+
+p.mbt sha256=7037D8B0C9401E734848B056B4A9995333D94D9B4259589A9B1D2E834D553B59
+p.mbt git hash-object=9b09bdde6793038018b5f0df8020c860307861ab
+p.mbt HEAD:examples/vignette/rollback/p.mbt=9b09bdde6793038018b5f0df8020c860307861ab (相等: 回滚后字节与提交一致)
+q.mbt git hash-object=767be2bede9da4f47ae2a69c6af068b43c982ea4
+q.mbt HEAD:examples/vignette/rollback/q.mbt=767be2bede9da4f47ae2a69c6af068b43c982ea4 (相等: 失败文件未被改动)
+
+## 复跑后的工作区状态（如实记录）
+$ git checkout -- examples (exit 0)
+$ git status --short
+ M cmd/errata/pkg.generated.mbti
+ M crates/fix/pkg.generated.mbti
+ M crates/moonc/pkg.generated.mbti
+（三个 pkg.generated.mbti 为工具链生成差异；examples 已还原。克隆目录即将删除，不影响仓库。）
+
+## 观测到的副作用（如实记录）
+- 运行 moon run / moon test 会重写三个被跟踪的 pkg.generated.mbti（cmd/errata、crates/fix、crates/moonc），git status 显示 3 个 M。
+- 场景 3 的失败构造用目录占住 q.mbt.errata-backup；删除该目录并 git checkout -- examples 后工作区除 3 个 .mbti 外无改动。

@@ -23,6 +23,16 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 - Reproduced the full README flow in a fresh clone of 6723b13: 66 tests on wasm-gc and js,
   48 e2e assertions, the demo, and all three scenarios; native still fails locally without
   MSVC. Log: `docs/evidence/clean-clone-6723b13.log`.
+- Aligned `docs/EVIDENCE.md` with the current HEAD `99972fb` (73 commits) and stated that
+  `6723b13..99972fb` only changes docs, README and CHANGELOG (`crates/`, `cmd/`,
+  `examples/` diff is empty).
+- Recorded the CI run of `99972fb` (51020433632, four jobs success) as
+  `docs/evidence/ci-51020433632.json`, with anonymous snapshots of the commit page and the
+  run page (`docs/evidence/browser/commit-99972fb.png`, `ci-run-51020433632.png`).
+- Reproduced the full flow again in a fresh clone of `99972fb`: check 0.3s, 66 tests on
+  default/wasm-gc/js, 48/48 e2e assertions, demo, and all three scenarios with `--write`,
+  `unchanged`, stale and rollback. Log: `docs/evidence/clean-clone-99972fb.log`.
+- No library or CLI code changed in these commits.
 
 ## 0.5.5
 

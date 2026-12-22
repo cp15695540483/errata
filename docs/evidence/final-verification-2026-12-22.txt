@@ -24,3 +24,32 @@ exit=0 seconds=0.3
 applied: let y = y + 1
 refused: fixes 0 and 1 overlap
 
+
+# Fresh-clone verification at 99972fb (2026-12-22 20:20 +0800)
+
+- clone: git clone --branch main https://github.com/cp15695540483/errata.git (exit 0, 131.1s)
+- HEAD: 99972fb2147425203710a7eeb4ce8b6f15b5b9df, rev-list --count 73, clone status clean
+- moon: moon 0.1.20261104 (940aa18 2026-11-04)
+- moon update: exit 0, 9.2s
+- moon check --deny-warn: exit 0, 0.3s, "Finished. moon: no work to do"
+- moon test --deny-warn: exit 0, 1.8s, Total tests: 66, passed: 66, failed: 0.
+- moon test --target wasm-gc --deny-warn: exit 0, 1.7s, 66/66
+- moon test --target js --deny-warn: exit 0, 1.7s, 66/66
+- moon test --target native --deny-warn: exit -1, 0.2s, missing MSVC (covered by CI Ubuntu job)
+- bash tools/e2e.sh: exit 0, 13.0s, 48 passed, 0 failed, 0 skipped (48 assertions)
+- moon run examples/autofix_demo: exit 0, 0.4s, applied/refused as expected
+- scenario 1: dry-run 1 applied; --write fixed; re-run refused (changed since produced), all exit 0
+- scenario 2: dry-run 1 applied; --write fixed; re-run unchanged; snapshot 730e0033f0e77f5d; after outside edit dry-run and --write both refused (stale), all exit 0
+- scenario 3: dry-run 2 applied; --write fixed both; rollback run "0 applied, 0 refused, 1 failed (rolled back 1 file(s))"; p.mbt/q.mbt git hash-object equals HEAD blobs
+- full transcript: docs/evidence/clean-clone-99972fb.log
+
+# Re-run in the main working tree (2026-12-22 20:38 +0800, HEAD 99972fb + docs edits)
+
+- moon check --deny-warn: exit 0, 0.4s
+- moon test --deny-warn: exit 0, 0.4s, 66/66
+- moon test --target wasm-gc --deny-warn: exit 0, 0.4s, 66/66
+- moon test --target js --deny-warn: exit 0, 0.6s, 66/66
+- moon test --target native --deny-warn: exit -1, 0.2s, missing MSVC (CI Ubuntu job covers native)
+- bash tools/e2e.sh: exit 0, 11.9s, 48 passed, 0 failed, 0 skipped
+- moon run examples/autofix_demo: exit 0, 0.3s, applied/refused as expected
+- no pkg.generated.mbti rewrite this run; git status listed only the intended docs/README changes

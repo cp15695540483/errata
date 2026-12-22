@@ -88,10 +88,16 @@
   含 --write、unchanged、stale 与回滚。日志 `docs/evidence/clean-clone-6723b13.log`。
 - 发现运行 moon run/test 会改写 3 个被跟踪的 pkg.generated.mbti，已在日志中如实记录，
   未把“工作区干净”写成无条件成立。
+- 2026-12-22 收尾轮：把 EVIDENCE 第 1 节对齐到 `99972fb`（73 条），写明
+  `6723b13..99972fb` 只改 docs/README/CHANGELOG、`crates/` `cmd/` `examples/` 无差异；
+  补 `99972fb` 的 CI run 51020433632（四作业 success）JSON 与提交页/run 页匿名截图；
+  再在全新目录克隆 `99972fb` 复跑 check、三目标 66/66、e2e 48/48、demo 与三个场景。
+  日志 `docs/evidence/clean-clone-99972fb.log`、`final-verification-2026-12-22.txt`。
 
 ## 过程记录与后续流程
 
 - Issues：2 条（#1 已关闭；#2 记录报名回执与群记录缺失，开启中）；Pull Request：
-  1 条（#3，已 rebase 合并）。
-- 提交集中在 2026-11-15 至 2026-12-20 的 16 个日期，属于单人顺序开发。
-- 后续修复从 issue 开始、经 PR 合并，不再直接往 `main` 推；本文件不追溯改写既有提交。
+  3 条（#3、#4、#5，均已 rebase 合并）。
+- 提交集中在 2026-11-15 至 2026-12-22 的 18 个日期，属于单人顺序开发。
+- 后续功能修复从 issue 开始、经 PR 合并；纯证据/文档回填允许直接提交到 `main`，并在
+  EVIDENCE 记录对应 CI run；本文件不追溯改写既有提交。

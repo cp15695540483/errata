@@ -16,22 +16,27 @@
 | 项目 | 申报书快照 | 当前仓库 | 证据 |
 | --- | --- | --- | --- |
 | 版本号 | “随 @0.5.3 交付” | `moon.mod` 为 0.5.5；mooncakes 最新 0.5.5 | `moon.mod:3`；第 3 节 |
-| HEAD | `da7e595` | `6723b13`（72 条，2026-12-20T14:25:31Z 作者时间）；其后只有文档/证据提交 | `docs/evidence/git-log-iso.txt`（到 `6723b13`）；Actions run 50637254941 |
-| 提交总数 | 61 | **72**（`6723b13`） | `docs/evidence/commit-count.txt`；`git rev-list --count 6723b13` = 72 |
+| HEAD | `da7e595` | 内容基线 `99972fb`（73 条，2026-12-22T17:19:27+08:00 作者时间）；本文件本次更新提交在它之后、只改文档/证据，代码与示例未变 | `docs/evidence/git-log-iso.txt`（到 `6723b13`）；`browser/commit-99972fb.png`；`git diff --name-status 6723b13 99972fb` |
+| 提交总数 | 61 | **73**（`99972fb`） | `docs/evidence/commit-count.txt`；`git rev-list --count 99972fb` = 73 |
 | tag | 无 v0.5.3 | `v0.5.3`→`b97c74b`、`v0.5.4`→`da7e595`、`v0.5.5`→`1283cc0` | 本节下文 |
 | 白盒测试 | 65 passed | 66 passed（三目标） | 第 5 节 |
 | 烟测 | 41 passed | 48 assertions | 第 5 节 |
-| CI | run `50061169098`（`da7e595`） | 同 run 结论 success；最新完整运行为 `50637254941`（`6723b13`，四作业 success） | 第 4 节 |
+| CI | run `50061169098`（`da7e595`） | 同 run 结论 success；最新完整运行为 `51020433632`（`99972fb`，四作业 success），上一内容基线为 `50637254941`（`6723b13`） | 第 4 节 |
 
 `da7e595` 实测就是 61 条（`git rev-list --count da7e595` = 61），申报书数字在快照时刻
 准确；其后 `519c9df`、`7ccc486`、`1283cc0`、`d05f830`、`057c2ee`、`971dd53c`、
 `d575a44`、`a3595c1`、`bb255ff`、`620579a`、`6723b13` 各 +1，共 72 条。
 `620579a` 是 PR #3 以 rebase 合并到 main 的提交，标题里的 `(#2)` 指 issue #2（不是 PR #2）；
 `6723b13` 是 PR #4 以 rebase 合并后的最终主分支提交。合并前分支上的 `5a62bfb` 被 rebase
-成 `6723b13`，不在 main 历史里。两条都只改 `docs/` 与 `CHANGELOG.md`，`crates/`、`cmd/`
-未改；本文件后续更新同样只改文档，不改变代码结论。本文件 2026-12-22 这一轮更新只改
-`docs/`、`README.md` 与 `CHANGELOG.md`，其提交的 CI 由 Actions 在推送后生成，本文件不
-预先声明其结论。
+成 `6723b13`，不在 main 历史里。
+
+此后 `99972fb`（PR #5 合并）为第 73 条，是上一轮（2026-12-22）补证据的提交。`git diff
+--name-status 6723b13 99972fb` 共 19 个文件，全部是 `docs/`、`README.md`、`CHANGELOG.md`
+（新增 `docs/evidence/` 下的截图、JSON 与日志，修改 EVIDENCE / browser-check /
+official-site-check / DEVLOG / 计数与 git-log）；`git diff --name-status 6723b13 99972fb
+-- crates cmd examples` 输出为空。因此 **72 与 73 的差别、`6723b13` 与 `99972fb` 的差别
+都只是文档与证据**，库代码、CLI 代码和示例与 `6723b13` 相同；两处数字不是互相矛盾的
+结论，而是同一内容基线的两个时间快照。
 
 ### v0.5.3 的基线提交与补打 tag
 
@@ -103,11 +108,13 @@
 排除项固定为 `.gitignore`、`.github/**`，打包附加项为 `trace.json`。0.5.3/0.5.4 的
 `moon.mod` 只有 `\r\n` 与 `\n` 的差别（486 字节 vs 468 字节），除此之外没有差异。
 
-### 0.5.5 之后的六个提交不改源码（0.5.6 未发布）
+### 0.5.5 之后的提交不改源码（0.5.6 未发布）
 
 0.5.5 包对应 `1283cc0`。其后的 `d05f830`、`057c2ee`、`971dd53c`、`d575a44`、`a3595c1`、
-`bb255ff` 只改 README、`docs/`、`examples/`、`tools/` 与 `.gitattributes`，`crates/` 与
-`cmd/` 未动。用同一个脚本把 0.5.5 包与当前代码 HEAD 再比一次：
+`bb255ff`、`620579a`、`6723b13`、`99972fb` 只改 README、`docs/`、`examples/`、`tools/` 与
+`.gitattributes`，`crates/` 与 `cmd/` 未动（`git diff --name-status 1283cc0 99972fb --
+crates cmd` 为空）。用同一个脚本把 0.5.5 包与代码基线 `6723b13`（= 当前 HEAD 的代码内容，
+两者代码一致）再比一次：
 
 - 命令：`python tools/compare_package.py --commit HEAD --package <0.5.5 包目录>`
 - 输出：`docs/evidence/package-0.5.5-vs-HEAD.txt`
@@ -136,7 +143,7 @@
   https://mooncakes.io/docs/cp15695540483/errata@0.5.5 于 2026-12-19T12:51:49Z 发布，
   0.5.4 页面 https://mooncakes.io/docs/cp15695540483/errata@0.5.4 于
   2026-12-17T13:54:23Z 发布；两页在匿名会话中均可打开，截图
-  `docs/evidence/browser/mooncakes-0.5.4.png`、`-0.5.5.png`。
+  `docs/evidence/browser/mooncakes-0.5.4.png`、`browser/mooncakes-0.5.5.png`。
 
 ## 4. CI
 
@@ -147,14 +154,22 @@
 | https://github.com/cp15695540483/errata/actions/runs/50624964892 | `d575a44` | 2026-12-20T12:26:31Z | success | 同上，全部 success（本证据提交） |
 | https://github.com/cp15695540483/errata/actions/runs/50625130671 | `a3595c1` | 2026-12-20 | success | 同上，全部 success（CI 回填提交） |
 | https://github.com/cp15695540483/errata/actions/runs/50636851915 | `620579a` | 2026-12-20T14:22:13Z | success | check (js)/(native)/(wasm-gc)、e2e 全部 success |
-| https://github.com/cp15695540483/errata/actions/runs/50637254941 | `6723b13` | 2026-12-20T14:26:04Z | success | check (js)/(native)/(wasm-gc)、e2e 全部 success（最终 HEAD） |
+| https://github.com/cp15695540483/errata/actions/runs/50637254941 | `6723b13` | 2026-12-20T14:26:04Z | success | check (js)/(native)/(wasm-gc)、e2e 全部 success（上一内容基线） |
+| https://github.com/cp15695540483/errata/actions/runs/51020433632 | `99972fb` | 2026-12-22T09:18:39Z | success | check (js)/(native)/(wasm-gc)、e2e 全部 success（当前 HEAD） |
 
-- 最终 HEAD `6723b13` 的 run 是 `50637254941`；`gh run view 50637254941 --json
-  status,conclusion,headSha,jobs` 原始结果存为 `docs/evidence/ci-50637254941.json`，
-  四个作业分别为 `check (wasm-gc)`、`check (native)`、`check (js)`、`e2e`，均为
-  `completed/success`。匿名浏览器打开同一页面：`docs/evidence/browser/ci-run-50637254941.png`。
-- 本文件在此之后还有一次只改文档的提交；它的 CI 由 Actions 在推送后生成，本文件不预先
-  声明其结论，运行列表见 https://github.com/cp15695540483/errata/actions?query=branch%3Amain。
+- 当前 HEAD `99972fb` 的 run 是 `51020433632`（第 57 号运行）；`gh run view 51020433632
+  --json status,conclusion,headSha,jobs` 原始结果存为 `docs/evidence/ci-51020433632.json`，
+  `status=completed`、`conclusion=success`、`headSha=99972fb…`，四个作业分别为
+  `check (wasm-gc)`、`check (native)`、`check (js)`、`e2e`，均为 `completed/success`。
+  匿名浏览器打开同一页面：`docs/evidence/browser/ci-run-51020433632.png`（显示 `#57`、
+  `99972fb`、`Success`、`49s`）。
+- 上一内容基线 `6723b13` 的 run 是 `50637254941`；同类 JSON 存为
+  `docs/evidence/ci-50637254941.json`，四个作业同样为 `completed/success`。匿名浏览器页面：
+  `docs/evidence/browser/ci-run-50637254941.png`。
+- 两个 run 的差别只对应 `6723b13..99972fb` 的文档提交（见第 1 节）；代码与示例未变。
+- 本文件本次更新提交在 `99972fb` 之后，同样只改 `docs/`、`README.md` 与 `CHANGELOG.md`；
+  它的 CI 由 Actions 在推送后生成，本文件不预先声明其结论。运行列表见
+  https://github.com/cp15695540483/errata/actions?query=branch%3Amain 。
 
 ### PR / Issue 链接清单（编号对齐）
 
@@ -162,18 +177,20 @@
 | --- | --- | --- | --- | --- |
 | #1 | Issue | Record the directory-occupied backup path as the portable write-failure construct | CLOSED（2026-12-18T15:01:08Z） | https://github.com/cp15695540483/errata/issues/1 |
 | #2 | Issue | docs(submission): 报名回执与赛事群记录仍缺失（验收阻断项） | OPEN（2026-12-20T14:21:04Z） | https://github.com/cp15695540483/errata/issues/2 |
-| #3 | PR | docs: re-run scenarios at HEAD and prove the 0.5.5 package sources | MERGED（2026-12-20T14:22:04Z） | https://github.com/cp15695540483/errata/pull/3 |
-| #4 | PR | docs: record the latest CI run and final local verification | MERGED（2026-12-20T14:24:34Z） | https://github.com/cp15695540483/errata/pull/4 |
+| #3 | PR | docs: re-run scenarios at HEAD and prove the 0.5.5 package sources | MERGED（2026-12-20T14:22:10Z） | https://github.com/cp15695540483/errata/pull/3 |
+| #4 | PR | docs: record the latest CI run and final local verification | MERGED（2026-12-20T14:26:01Z） | https://github.com/cp15695540483/errata/pull/4 |
+| #5 | PR | docs: verify page access, CI, official-site rules and clean-clone replay | MERGED（2026-12-22T09:18:36Z），合并提交 `99972fb` | https://github.com/cp15695540483/errata/pull/5 |
 
 - 编号说明：`620579a` 的提交标题末尾是 `(#2)`，这是 GitHub squash/rebase 时**按 PR 正文
   里的 `Refs #2` 自动带上的 issue 编号**，不是 PR 编号；该提交实际由 **PR #3** 合并。
-  `6723b13` 由 PR #4 合并，标题不带编号。两个 PR 的页面截图在
-  `docs/evidence/browser/pr-3.png`、`pr-4.png`，issue #2 在 `browser/issue-2.png`。
-- 匿名可访问性：上述 4 个页面 + 仓库首页在 2026-12-22 的匿名会话中均能打开，记录见
-  `docs/evidence/browser-check.md`。
+  `6723b13` 由 PR #4 合并，标题不带编号；`99972fb` 由 PR #5 合并。三个 PR 的页面截图在
+  `docs/evidence/browser/pr-3.png`、`pr-4.png`、`pr-5.png`，issue #2 在 `browser/issue-2.png`。
+- 匿名可访问性：上述 PR #3/#4/#5 页面、issue #2 与仓库首页在 2026-12-22 的匿名会话中
+  均能打开，记录见 `docs/evidence/browser-check.md`。
 - 其余 run 的 `status`/`conclusion`/`headSha` 与作业结果存为
   `docs/evidence/ci-50061169098.json`、`ci-50616796697.json`、`ci-d575a44.json`、
-  `ci-50637254941.json`（`gh run view --json status,conclusion,headSha,jobs`）。
+  `ci-51020433632.json`、`ci-50637254941.json`（`gh run view --json
+  status,conclusion,headSha,jobs`）。
 - 申报书引用的 `50061169098` 现在可访问，结论 success；当时 HEAD 是 `da7e595`。
 
 ## 5. 测试计数
@@ -206,24 +223,34 @@
   退出码与输出见 `docs/evidence/clean-clone-6723b13.log`。注意：该环境运行 `moon run` /
   `moon test` 会改写 3 个被跟踪的 `pkg.generated.mbti`（工具链生成文件差异，不是场景造成），
   日志末尾已如实记录。
+- 2026-12-22 20:20 起在**另一个全新目录**克隆当前 HEAD `99972fb`（73 条，clone exit 0，
+  131.1s，克隆后 `git status` 为空），`moon update` exit 0（9.2s）后重跑：check 0.3s
+  exit 0；default/wasm-gc/js 各 1.8/1.7/1.7s，均 `Total tests: 66, passed: 66, failed: 0.`；
+  e2e 13.0s，`48 passed, 0 failed, 0 skipped (48 assertions)`；demo 0.4s exit 0；native
+  0.2s exit -1，报 `Windows native backend requires MSVC Build Tools with C++ tools and
+  Windows SDK`（本机缺 MSVC，不是代码失败；native 由 CI 的 Ubuntu 作业覆盖）。完整命令、
+  耗时、退出码与输出见 `docs/evidence/clean-clone-99972fb.log`。
 - 本轮改动完成后再在主仓库复跑一次（2026-12-22 17:52，HEAD `6723b13` + 未提交的文档改动）：
   check 0.6s exit 0；wasm-gc 0.5s、js 0.6s 各 66/66；e2e 13.7s 48/48；demo 0.3s exit 0。
   原始记录 `docs/evidence/final-verification-2026-12-22.txt`。
 
-## 6. 三个场景（`bb255ff` 重跑，2026-12-22 在 `6723b13` 干净克隆复现）
+## 6. 三个场景（`bb255ff` 重跑，2026-12-22 在 `6723b13` 与 `99972fb` 干净克隆复现）
 
 每个场景的完整日志（含输入、命令、退出码、输出）：
 
-| 场景 | 首次记录（`971dd53c`） | `bb255ff` 重跑（2026-12-20） | `6723b13` 干净克隆（2026-12-22） |
-| --- | --- | --- | --- |
-| 1 linter 自动修复 | `docs/evidence/scenario-1-linter.txt` | 同左（再次实跑，输出一致） | `clean-clone-6723b13.log` 场景 1 |
-| 2 CI 修复机器人（dry-run / `--write` / unchanged / stale） | `docs/evidence/scenario-2-ci-bot.txt` | `scenario-2-ci-bot-head.txt` | `clean-clone-6723b13.log` 场景 2 |
-| 3 批量迁移 + 失败回滚 | `docs/evidence/scenario-3-migration.txt` | `scenario-3-migration-head.txt` | `clean-clone-6723b13.log` 场景 3 |
+| 场景 | 首次记录（`971dd53c`） | `bb255ff` 重跑（2026-12-20） | `6723b13` 干净克隆（2026-12-22） | `99972fb` 干净克隆（2026-12-22） |
+| --- | --- | --- | --- | --- |
+| 1 linter 自动修复 | `docs/evidence/scenario-1-linter.txt` | 同左（再次实跑，输出一致） | `clean-clone-6723b13.log` 场景 1 | `clean-clone-99972fb.log` 场景 1 |
+| 2 CI 修复机器人（dry-run / `--write` / unchanged / stale） | `docs/evidence/scenario-2-ci-bot.txt` | `scenario-2-ci-bot-head.txt` | `clean-clone-6723b13.log` 场景 2 | `clean-clone-99972fb.log` 场景 2 |
+| 3 批量迁移 + 失败回滚 | `docs/evidence/scenario-3-migration.txt` | `scenario-3-migration-head.txt` | `clean-clone-6723b13.log` 场景 3 | `clean-clone-99972fb.log` 场景 3 |
 
-`971dd53c..6723b13` 之间 `crates/`、`cmd/`、`examples/` 没有代码改动（只改
-README/docs/tools/CHANGELOG），所以两次日志的判定输出相同；`6723b13` 的三个场景是在全新
-克隆里从 `git checkout -- examples` 起跑的，场景 2 的 `--write`、`unchanged`、stale 与
-场景 3 的回滚都在日志内。三次运行的共同结果：
+`971dd53c..99972fb` 之间 `crates/`、`cmd/`、`examples/` 没有代码改动（只改
+README/docs/tools/CHANGELOG），所以各次日志的判定输出相同；`6723b13` 与 `99972fb` 的三个
+场景都在全新克隆里从 `git checkout -- examples` 起跑，场景 2 的 `--write`、`unchanged`、
+stale 与场景 3 的回滚都在日志内。`99972fb` 这次场景 3 的回滚另用 git 对象哈希核对：
+回滚后 `p.mbt` 的 `git hash-object` 与 `HEAD:examples/vignette/rollback/p.mbt` 同为
+`9b09bdde6793038018b5f0df8020c860307861ab`，`q.mbt` 同为
+`767be2bede9da4f47ae2a69c6af068b43c982ea4`（失败文件未被改动）。各次运行的共同结果：
 `1 applied` / `unchanged` / `refused ... changed since this fix set was produced` /
 `2 applied` / `0 applied, 0 refused, 1 failed (rolled back 1 file(s))`，退出码均为 0。
 
@@ -325,15 +352,17 @@ cannot write examples/vignette/rollback/q.mbt
   需要 Git Bash，以及首次安装后先 `moon update`。
 - 2026-12-22 另做一次 **Windows 全新目录克隆** `6723b13`：clone 4.9s，`moon update` 12.2s，
   其余结果与 Linux 云主机一致（66/66、48/48、demo 0；native 因本机无 MSVC 失败）。
-  完整日志 `docs/evidence/clean-clone-6723b13.log`。两次复现都记录首次依赖解析问题：
-  全新 registry/缓存必须 `moon update`（或等价解析）后再 check。
+  完整日志 `docs/evidence/clean-clone-6723b13.log`。同日再克隆当前 HEAD `99972fb`：
+  clone 131.1s，`moon update` 9.2s，check 0.3s，三目标 66/66，e2e 13.0s 48/48，demo 0.4s，
+  native 0.2s exit -1（缺 MSVC）；日志 `docs/evidence/clean-clone-99972fb.log`。两次复现都
+  记录首次依赖解析问题：全新 registry/缓存必须 `moon update`（或等价解析）后再 check。
 
 ## 11. 开发过程记录
 
 - `docs/DEVLOG.md`：按日期记录每次提交、当时的决策与验证命令；0.5.3/0.5.4/0.5.5 三个 tag
   的补打与发布时间证明也写在其中。
-- 提交集中在 2026-11-15 至 2026-12-20 的 16 个日期；Issues 2 条（#1 关闭、#2 开启）、
-  PR 2 条（#3、#4 均已 rebase 合并）。本轮起把缺口写成 issue（如 #2），修复走 PR，
+- 提交集中在 2026-11-15 至 2026-12-22 的 18 个日期；Issues 2 条（#1 关闭、#2 开启）、
+  PR 3 条（#3、#4、#5 均已 rebase 合并）。本轮起把缺口写成 issue（如 #2），修复走 PR，
   不拆空提交、不补写历史。链接清单见第 4 节。
 - 本文件首次随提交 `d575a44fc9a963ff73ff9c2b6c5d7d41067930c8` 入库；该提交的 CI：
   https://github.com/cp15695540483/errata/actions/runs/50624964892，结论 success
@@ -345,12 +374,12 @@ cannot write examples/vignette/rollback/q.mbt
 | 编号 | 事项 | 状态与位置 |
 | --- | --- | --- |
 | 1 | 报名回执与群记录 | **待补：缺飞书问卷提交成功回执、缺赛事群成员截图（昵称=GitHub ID）；需参赛者本人提供打码图**。目录与命名见 `docs/submission/README.md`，issue #2，第 9 节 |
-| 2 | 匿名浏览器核验 | 已提供：9 张页面截图 + 访问时间，`docs/evidence/browser-check.md`、`browser/`（第 4 节） |
-| 3 | HEAD 6723b13 的 CI | 已提供：run 50637254941，四作业 success，`docs/evidence/ci-50637254941.json`（第 4 节）；PR #3 与标题 `(#2)` 的编号差异已说明 |
+| 2 | 匿名浏览器核验 | 已提供：12 张页面截图 + 访问时间，`docs/evidence/browser-check.md`、`browser/`（第 4 节） |
+| 3 | HEAD 的 CI | 已提供：当前 `99972fb` 的 run 51020433632、上一内容基线 `6723b13` 的 run 50637254941，两 run 四作业均 success，JSON 在 `docs/evidence/ci-51020433632.json`、`ci-50637254941.json`（第 4 节）；PR #3 与标题 `(#2)` 的编号差异已说明 |
 | 4 | 官网逐栏核对 | 已填：17 栏对照表 + 4 条口径差异，`docs/evidence/official-site-check.md`（第 14 节）；Token 条款与组织名称仍待补 |
-| 5 | 版本差异对照 | 已提供：第 1 节表覆盖 0.5.3/`da7e595`/61 条/65/41/`50061169098` → 0.5.5/`6723b13`/72 条/66/48/`50637254941`；三个 tag 均标注为事后补打 |
+| 5 | 版本差异对照 | 已提供：第 1 节表覆盖 0.5.3/`da7e595`/61 条/65/41/`50061169098` → 0.5.5/`99972fb`/73 条/66/48/`51020433632`，并写明 72→73 与 `6723b13`→`99972fb` 只差文档；三个 tag 均标注为事后补打 |
 | 6 | 0.5.5 包与仓库 | 已提供：5 个差异文件逐项说明、9 个 vignette 夹具未随包发布、0.5.6 明确不发布（第 3 节） |
-| 7 | 全新干净目录复现 | 已提供：`6723b13` clone + check/test/e2e/demo/三场景，含耗时与退出码，`clean-clone-6723b13.log`（第 5、6、10 节） |
+| 7 | 全新干净目录复现 | 已提供：`6723b13` 与 `99972fb` 两次 clone + check/test/e2e/demo/三场景，含耗时与退出码，`clean-clone-6723b13.log`、`clean-clone-99972fb.log`（第 5、6、10 节） |
 | 8 | README 四要素与 demo | README 目标/安装/使用/示例齐全；demo.gif 对应 `d575a44` 工作树且之后未变（第 8 节） |
 | 9 | 合规项 | 已确认：MIT LICENSE、error-report 0.1.2 Apache-2.0、moonbitlang/x 0.5.7 Apache-2.0、rustfix MIT OR Apache-2.0 仅语义参考、`.mooncakes/` 已忽略（第 7 节） |
 
@@ -371,13 +400,13 @@ cannot write examples/vignette/rollback/q.mbt
 | 三版 tag 与提交 | 已提供：第 1 节（三个均为事后补打） |
 | mooncakes 三版页面 / 时间 / checksum | 已提供：第 3 节，页面可直接点开 |
 | 包内容与提交逐文件一致 | 已提供：`docs/evidence/package-0.5.x.txt` |
-| CI 两个 run 与四作业 | 已提供：第 4 节（最新 `50637254941`，`6723b13`） |
+| CI 两个 run 与四作业 | 已提供：第 4 节（最新 `51020433632`，`99972fb`；上一基线 `50637254941`） |
 | 本地测试 / e2e / 示例 | 已提供：第 5 节，原始日志在 `docs/evidence/` |
-| 三个场景 | 已提供：第 6 节（`6723b13` 干净克隆复现） |
+| 三个场景 | 已提供：第 6 节（`6723b13` 与 `99972fb` 两次干净克隆复现） |
 | 来源披露四项与许可 | 已提供：第 7 节 |
 | 演示 | 已提供：第 8 节（`d575a44` 工作树录制，之后未变） |
 | 干净环境 | 已提供：第 10 节（Linux 云主机 + Windows 全新目录） |
-| 匿名页面访问 | 已提供：`docs/evidence/browser-check.md` + 9 张截图 |
+| 匿名页面访问 | 已提供：`docs/evidence/browser-check.md` + 12 张截图 |
 | 0.5.5 包与 HEAD 的 `crates/`+`cmd/` | 已提供：第 3 节后端表 |
 | 0.5.5 后新增的 9 个夹具 | 已登记：第 3 节，未随包发布 |
 | 官网必读核对 | 已提供 17 栏对照：第 14 节；Token 条款/组织名称待补 |
@@ -402,3 +431,4 @@ cannot write examples/vignette/rollback/q.mbt
 - 状态：逐栏对照已完成（本 agent 读取正文 + 逐条对照），**未经第三方复核**；Token 条款/
   额度使用方法为独立页面，只看到入口未逐条核对，组织单位/高校名称页面未完整渲染，均列为
   待补。申报材料不引用具体奖励金额。
+
