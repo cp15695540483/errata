@@ -392,7 +392,8 @@ cannot write examples/vignette/rollback/q.mbt
 
 ## 8. 演示材料
 
-- 文件：`docs/demo.gif`（526333 字节，47 帧，SHA-256
+- 文件：`docs/demo.gif`（526333 字节，47 帧——帧数来自生成日志 `docs/evidence/demo.txt`；
+  独立按 F9 控制块解析为 48，一帧之差未深究，帧数以生成器日志为准，SHA-256
   `EF9794CF479C7EFDE20E3F339E6CFEF00C00E464AF368E81A9FA58D37BA97045`）。
 - 重录时间：2026-12-20 20:20:54 +0800；录制针对代码树 `971dd53c`，gif 与命令稿随
   `d575a44`（`971dd53c` 的下一条提交，20:27:32）入库；`git diff d575a44 HEAD --
