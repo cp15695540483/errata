@@ -1,0 +1,80 @@
+commit        4d67257
+tree files    113
+pkg files     48
+common        47 identical=41 eol_only=0 differ=6
+DIFF          CHANGELOG.md  tree=895c2fbb3cd0 pkg=dc6807606df3
+DIFF          README.md  tree=c2e0837b79c7 pkg=901c0aff3b59
+DIFF          docs/DEPENDENCIES.md  tree=a27e4a73d181 pkg=f01223aad7f4
+DIFF          docs/demo.gif  tree=ef9794cf479c pkg=19f6945b2286
+DIFF          tools/demo/commands.txt  tree=6d10030204ad pkg=d1d9a3a57d9a
+DIFF          tools/demo/outputs.txt  tree=3458b33fb00f pkg=87af3c2e50de
+ONLY_PKG      trace.json
+ONLY_TREE     .gitattributes
+ONLY_TREE     .github/actions/moonbit/action.yml
+ONLY_TREE     .github/workflows/ci.yml
+ONLY_TREE     .gitignore
+ONLY_TREE     docs/DEVLOG.md
+ONLY_TREE     docs/EVIDENCE.md
+ONLY_TREE     docs/evidence/bash_tools_e2e_sh.txt
+ONLY_TREE     docs/evidence/browser-check.md
+ONLY_TREE     docs/evidence/browser/ci-run-50637254941.png
+ONLY_TREE     docs/evidence/browser/ci-run-51020433632.png
+ONLY_TREE     docs/evidence/browser/ci-run-51058288253.png
+ONLY_TREE     docs/evidence/browser/commit-99972fb.png
+ONLY_TREE     docs/evidence/browser/issue-2.png
+ONLY_TREE     docs/evidence/browser/mooncakes-0.5.3.png
+ONLY_TREE     docs/evidence/browser/mooncakes-0.5.4.png
+ONLY_TREE     docs/evidence/browser/mooncakes-0.5.5.png
+ONLY_TREE     docs/evidence/browser/official-site.png
+ONLY_TREE     docs/evidence/browser/pr-3.png
+ONLY_TREE     docs/evidence/browser/pr-4.png
+ONLY_TREE     docs/evidence/browser/pr-5.png
+ONLY_TREE     docs/evidence/browser/repo.png
+ONLY_TREE     docs/evidence/ci-50061169098.json
+ONLY_TREE     docs/evidence/ci-50616796697.json
+ONLY_TREE     docs/evidence/ci-50637254941.json
+ONLY_TREE     docs/evidence/ci-51020433632.json
+ONLY_TREE     docs/evidence/ci-d575a44.json
+ONLY_TREE     docs/evidence/clean-clone-6723b13.log
+ONLY_TREE     docs/evidence/clean-clone-99972fb.log
+ONLY_TREE     docs/evidence/commit-count.txt
+ONLY_TREE     docs/evidence/demo.txt
+ONLY_TREE     docs/evidence/final-verification-2026-12-22.txt
+ONLY_TREE     docs/evidence/final-verification.txt
+ONLY_TREE     docs/evidence/git-log-iso.txt
+ONLY_TREE     docs/evidence/moon_build_--target_native.txt
+ONLY_TREE     docs/evidence/moon_check_--deny-warn.txt
+ONLY_TREE     docs/evidence/moon_run_examples_autofix_demo.txt
+ONLY_TREE     docs/evidence/moon_test_--target_js.txt
+ONLY_TREE     docs/evidence/moon_test_--target_wasm-gc.txt
+ONLY_TREE     docs/evidence/moon_test_default.txt
+ONLY_TREE     docs/evidence/mooncakes-module.json
+ONLY_TREE     docs/evidence/mooncakes-page-0.5.3.json
+ONLY_TREE     docs/evidence/mooncakes-page-0.5.4.json
+ONLY_TREE     docs/evidence/mooncakes-page-0.5.5.json
+ONLY_TREE     docs/evidence/mooncakes-versions.txt
+ONLY_TREE     docs/evidence/official-site-check.md
+ONLY_TREE     docs/evidence/package-0.5.3.txt
+ONLY_TREE     docs/evidence/package-0.5.4.txt
+ONLY_TREE     docs/evidence/package-0.5.5-vs-HEAD.txt
+ONLY_TREE     docs/evidence/package-0.5.5.txt
+ONLY_TREE     docs/evidence/scenario-1-linter.txt
+ONLY_TREE     docs/evidence/scenario-2-ci-bot-head.txt
+ONLY_TREE     docs/evidence/scenario-2-ci-bot.txt
+ONLY_TREE     docs/evidence/scenario-3-migration-head.txt
+ONLY_TREE     docs/evidence/scenario-3-migration.txt
+ONLY_TREE     docs/evidence/vm-run.log
+ONLY_TREE     docs/submission/README.md
+ONLY_TREE     examples/vignette/demo-snapshot.tsv
+ONLY_TREE     examples/vignette/linter/fixes.tsv
+ONLY_TREE     examples/vignette/linter/src.mbt
+ONLY_TREE     examples/vignette/mig/a.mbt
+ONLY_TREE     examples/vignette/mig/b.mbt
+ONLY_TREE     examples/vignette/mig/fixes.tsv
+ONLY_TREE     examples/vignette/rollback/fixes.tsv
+ONLY_TREE     examples/vignette/rollback/p.mbt
+ONLY_TREE     examples/vignette/rollback/q.mbt
+ONLY_TREE     tools/compare_package.py
+RESULT        MISMATCH
+crates/cmd files in HEAD: 23
+differences: 0

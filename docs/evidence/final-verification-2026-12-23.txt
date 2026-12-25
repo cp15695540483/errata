@@ -1,0 +1,205 @@
+errata final verification
+generated_at: 2026-12-23T12:26:36+08:00
+host: Windows Microsoft Windows NT 10.0.26200.0; no MSVC
+clone_to: <TEMP>/errata-final-4d67257
+clone_elapsed_s: 21.7
+
+=== head ===
+cmd: git rev-parse HEAD
+4d67257d32a1ff16f0f504525699f9f32f28e58a
+exit: 0  elapsed_s: 0.1
+
+=== status_before ===
+cmd: git status --short
+
+exit: 0  elapsed_s: 0.2
+
+=== moon_version ===
+cmd: moon --version
+moon 0.1.20261104 (940aa18 2026-11-04) ~\.moon\bin\moon.exe
+moonc v0.10.20+65efd5b93 (2026-11-05) ~\.moon\bin\moonc.exe
+moonrun 0.1.20261104 (940aa18 2026-11-04) ~\.moon\bin\moonrun.exe
+
+Feature flags enabled: rr_moon_mod,rr_moon_pkg
+exit: 0  elapsed_s: 0.2
+
+=== moon_update ===
+cmd: moon update
+Registry index updated successfully
+Symbols updated successfully
+exit: 0  elapsed_s: 6.8
+
+=== moon_check_deny_warn ===
+cmd: moon check --deny-warn
+Using cached moonbitlang/x@0.5.7
+Using cached marianoguerra/error-report@0.1.2
+Finished. moon: ran 18 tasks, now up to date
+exit: 0  elapsed_s: 1.9
+
+=== moon_test_default ===
+cmd: moon test --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+exit: 0  elapsed_s: 2
+
+=== moon_test_wasm_gc ===
+cmd: moon test --target wasm-gc --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+exit: 0  elapsed_s: 1.8
+
+=== moon_test_js ===
+cmd: moon test --target js --deny-warn
+Total tests: 66, passed: 66, failed: 0.
+exit: 0  elapsed_s: 1.9
+
+=== moon_test_native_expected_fail_no_msvc ===
+cmd: moon test --target native --deny-warn
+Error: failed to run test for target Native
+
+Caused by:
+    0: Failed to build a build plan for the modules
+    1: Failed to set C compiler when compiling cp15695540483/errata/examples/autofix_demo@0.5.5
+    2: Windows MSVC direct object native target requires an MSVC compiler/linker driver such as cl.exe or clang-cl.exe
+    3: Windows native backend requires MSVC Build Tools with C++ tools and Windows SDK
+exit: -1  elapsed_s: 0.3
+
+=== e2e ===
+cmd: bash (Git for Windows) tools/e2e.sh
+e2e: MINGW64_NT-10.0-26200 uid=197611 elevated=0
+
+48 passed, 0 failed, 0 skipped (48 assertions)
+exit: 0  elapsed_s: 16.2
+
+=== demo ===
+cmd: moon run examples/autofix_demo
+applied: let y = y + 1
+refused: fixes 0 and 1 overlap
+exit: 0  elapsed_s: 0.6
+
+=== reset_examples_before_scenarios ===
+cmd: git checkout -- examples
+
+exit: 0  elapsed_s: 0.1
+
+=== scenario1_preview ===
+cmd: moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
+--- examples/vignette/linter/src.mbt
+@@ -1,1 +1,1 @@
+-let total = old + 1
++let total = new + 1
+
+1 applied, 0 refused, 0 failed
+exit: 0  elapsed_s: 0.4
+
+=== scenario1_write ===
+cmd: moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv --write
+fixed examples/vignette/linter/src.mbt
+1 applied, 0 refused, 0 failed
+exit: 0  elapsed_s: 0.4
+
+=== scenario1_rerun_stale ===
+cmd: moon run cmd/errata -- fix examples/vignette/linter/fixes.tsv
+refused examples/vignette/linter/src.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+exit: 0  elapsed_s: 0.3
+
+=== reset_examples_before_scenario2 ===
+cmd: git checkout -- examples
+
+exit: 0  elapsed_s: 0.1
+
+=== scenario2_preview ===
+cmd: moon run cmd/errata -- fix examples/fixes.tsv
+--- examples/demo.mbt
+@@ -1,1 +1,1 @@
+-let y = x + 1
++let y = y + 1
+ 
+
+1 applied, 0 refused, 0 failed
+exit: 0  elapsed_s: 0.3
+
+=== scenario2_write ===
+cmd: moon run cmd/errata -- fix examples/fixes.tsv --write
+fixed examples/demo.mbt
+1 applied, 0 refused, 0 failed
+exit: 0  elapsed_s: 0.3
+
+=== scenario2_rerun_unchanged ===
+cmd: moon run cmd/errata -- fix examples/fixes.tsv
+unchanged examples/demo.mbt
+0 applied, 0 refused, 0 failed
+exit: 0  elapsed_s: 0.3
+
+=== scenario2_snapshot ===
+cmd: moon run cmd/errata -- snapshot examples/demo.mbt
+730e0033f0e77f5d
+exit: 0  elapsed_s: 0.4
+
+=== scenario2_stale_preview ===
+cmd: moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv
+refused examples/demo.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+exit: 0  elapsed_s: 0.4
+
+=== scenario2_stale_write ===
+cmd: moon run cmd/errata -- fix examples/vignette/demo-snapshot.tsv --write
+refused examples/demo.mbt: the file changed since this fix set was produced
+0 applied, 1 refused, 0 failed
+exit: 0  elapsed_s: 0.4
+
+=== reset_examples_before_scenario3 ===
+cmd: git checkout -- examples
+
+exit: 0  elapsed_s: 0.1
+
+=== scenario3_preview ===
+cmd: moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv
+--- examples/vignette/mig/a.mbt
+@@ -1,1 +1,1 @@
+-let a = old + 1
++let a = new + 1
+ 
+
+--- examples/vignette/mig/b.mbt
+@@ -1,2 +1,2 @@
+-let b = old + 1
+-let c = old + 2
++let b = new + 1
++let c = new + 2
+ 
+
+2 applied, 0 refused, 0 failed
+exit: 0  elapsed_s: 0.4
+
+=== scenario3_write ===
+cmd: moon run cmd/errata -- fix examples/vignette/mig/fixes.tsv --write
+fixed examples/vignette/mig/a.mbt
+fixed examples/vignette/mig/b.mbt
+2 applied, 0 refused, 0 failed
+exit: 0  elapsed_s: 0.4
+
+=== reset_examples_before_rollback ===
+cmd: git checkout -- examples
+
+exit: 0  elapsed_s: 0.1
+
+=== scenario3_rollback ===
+cmd: moon run cmd/errata -- fix examples/vignette/rollback/fixes.tsv --write
+fixed examples/vignette/rollback/p.mbt
+cannot write examples/vignette/rollback/q.mbt
+0 applied, 0 refused, 1 failed (rolled back 1 file(s))
+exit: 0  elapsed_s: 0.4
+
+=== reset_examples_after ===
+cmd: git checkout -- examples
+
+exit: 0  elapsed_s: 0.1
+
+=== status_after ===
+cmd: git status --short
+ M cmd/errata/pkg.generated.mbti
+ M crates/fix/pkg.generated.mbti
+ M crates/moonc/pkg.generated.mbti
+exit: 0  elapsed_s: 0.1
+
+=== end ===

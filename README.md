@@ -34,6 +34,10 @@ safely. errata does that, and reuses error-report for everything else.
 - It does not implement display width, tab expansion or CJK alignment.
   `error-report/render` owns those.
 - It does not parse MoonBit syntax, run the compiler, or replace `moon fmt`.
+- It does not take file locks. A run writes one file at a time and relies on the
+  snapshot check plus the backup/rollback path; `docs/SAFETY.md` records that
+  another process editing the same file during a run is outside what the library
+  can detect.
 
 ## Requirements
 
@@ -233,10 +237,11 @@ refused: fixes 0 and 1 overlap
 
 The demo gif is rendered from `tools/demo/commands.txt` by `python tools/make_demo.py`,
 against the transcript in `tools/demo/outputs.txt`. It was re-recorded on
-**2026-12-20** from the tree of commit `971dd53c`, with `moon 0.1.20261104`; the
-three frames are `fix examples/fixes.tsv` (preview), the same manifest with
-`--write`, and `moon test --deny-warn`. Each frame was reproduced verbatim
-before the gif was generated; the transcript is `docs/evidence/demo.txt`.
+**2026-12-20** against the code tree of commit `971dd53c`, with `moon 0.1.20261104`;
+the gif and transcript were committed in `d575a44` (the commit that follows
+`971dd53c`). The three frames are `fix examples/fixes.tsv` (preview), the same
+manifest with `--write`, and `moon test --deny-warn`. Each frame was reproduced
+verbatim before the gif was generated; the transcript is `docs/evidence/demo.txt`.
 
 A manifest is one fix per line, tab separated, with an optional fifth column:
 
