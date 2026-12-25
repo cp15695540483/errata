@@ -1,0 +1,79 @@
+fe44d547b292199458bc8671196ddc37534b00d1	2026-12-25T18:52:34+08:00	docs: backfill 0.5.5 evidence, CI runs and official-site records
+c208d73d0efff6aa0fb3ec1e44fbfad223d84895	2026-12-22T23:13:49+08:00	docs: clarify the previous CI note
+a5ca63afc715d90a88d0fe2698a2bc3c007d9862	2026-12-22T23:10:36+08:00	docs: record the final e908c9a CI run and anonymous screenshot
+e908c9adb24b11650abf1627cde9626e8f427327	2026-12-22T20:33:37+08:00	docs: record the CI runs of the documentation commits
+cfe764c6aa79c40b2df5c3f93665a2261dfb648e	2026-12-22T20:31:42+08:00	docs: keep the official-site pending items explicit
+6fa5de2c2dafc20435dcb4ebfc7ae9d2b8a745f3	2026-12-22T20:29:21+08:00	docs: align evidence with 99972fb and record its CI run
+99972fb2147425203710a7eeb4ce8b6f15b5b9df	2026-12-22T17:19:27+08:00	docs: verify page access, CI, official-site rules and clean-clone replay (#2)
+6723b131bc57ebc327c9285c24982f7db21bb102	2026-12-20T22:25:31+08:00	docs: record the latest CI run and final local verification
+620579a293765b5ac957f8bdd09ea61cffaf7d69	2026-12-20T22:23:00+08:00	docs: re-run scenarios at HEAD and prove the 0.5.5 package sources (#2)
+bb255ffe0ba3095995fdf23bba4d8a40af4b82ca	2026-12-20T20:30:40+08:00	docs: record the CI run of the backfill commit
+a3595c1dbecc184d79c3e1e44b80df80f83a16e6	2026-12-20T20:29:20+08:00	docs: record the CI run of the evidence commit
+d575a44fc9a963ff73ff9c2b6c5d7d41067930c8	2026-12-20T20:27:32+08:00	docs: rebuild the evidence index and make the examples replayable
+971dd53cf1feab1c4cbffa31fd61c68a13242a8f	2026-12-20T19:03:24+08:00	docs: track scenario fixtures and point the evidence index at them
+057c2eeb026350704b3d0b2d9c531d0f0282d220	2026-12-19T21:18:55+08:00	docs: record the CI run in the evidence index
+d05f83091a7b234da60e6c705a519255d7446bc4	2026-12-19T21:16:27+08:00	docs: index the 0.5.5 delivery evidence
+1283cc0031adb8a4a0f98320137b7265a015d383	2026-12-19T20:42:29+08:00	release: 0.5.5
+7ccc4866ef02ef1ac36c55c51e5abe74c2f0ee82	2026-12-18T22:59:01+08:00	docs: re-record the demo gif after the preview fix
+519c9dfd002d805b05d1472ef07d29ab0caf2bb4	2026-12-18T22:58:05+08:00	fix: check the manifest snapshot before printing a preview
+da7e595dcef33d02aa4f9351e57aa6d822520da0	2026-12-17T21:12:36+08:00	release: 0.5.4
+bd7811968d4587013d658192e715d0f15c8479e5	2026-12-17T21:03:46+08:00	docs: correct feature statuses, provenance link and test matrix counts
+ed7aab172f75773f5e3b21bcca60162336936e8f	2026-12-17T21:03:40+08:00	fix: list snapshot in the CLI usage commands
+e791b3237522a7b288bbc1d22c61c0ba0681b747	2026-12-17T20:08:45+08:00	docs: regenerate the demo gif from the updated command transcript
+f5f1dccf01f2423a3a5d518b72566cf74134dff2	2026-12-17T20:08:24+08:00	docs: refresh the demo for 0.5.3, link rustfix, drop unused fixtures
+b6880f99d3b5ffda95cd62b87e8823147fd8a4bf	2026-12-15T22:27:45+08:00	docs: link the rustfix reference and refresh the demo transcript
+b97c74b042a2f7f7bffa82d13a73aedcc1550d3b	2026-12-08T18:49:54+08:00	test: make the smoke test verifiable in CI and safe on an elevated runner
+f0be6a11cfdf4c06539f4b2eb5b5554059004ddc	2026-12-08T18:19:19+08:00	test: assert the backups that must not survive are removed
+3e41871e252f977e37384ee516ffe27eb63a20ef	2026-12-08T18:13:45+08:00	fix: keep a backup so a failed write cannot leave a truncated file
+20b12539feb7b1e1ceb676e50bb50da506061744	2026-12-06T22:50:29+08:00	fix: roll back the files already written when a write fails
+a3fb24a26ea474013dfd70ffb63947783bbf9f3b	2026-12-05T12:24:55+08:00	fix: return the new text from a transaction and check its snapshots
+8140de1e7d1547e0f343a11f3eb7da87b2eedee5	2026-11-30T21:49:18+08:00	fix: let a manifest name a snapshot so a re-run stops re-applying
+f811ba099afcfd84b0910cbf6936af3cfa2f59a4	2026-11-30T19:01:12+08:00	fix: convert byte ranges to character ranges before rendering
+1edda7cd808703fc1eebd60d1eb64120e4a40c46	2026-11-30T18:40:06+08:00	fix: keep leading whitespace out of the path and diff an empty file as empty
+a987b0ac5bfe2aee903a317227e73efbdc39f761	2026-11-30T13:01:23+08:00	fix: keep the empty replacement column so a deletion stays expressible
+1e03bb79aa6b4610a70fbb33ad738c8933e083cd	2026-11-30T12:52:15+08:00	fix: apply deletions from a manifest and keep unchanged diff lines as context
+70faeb3d0ca57219a01328d8e8d15c7472bd3ca1	2026-11-30T12:35:09+08:00	refactor: drop the unused Transaction type and describe the real transaction path
+52b06877602a04eb3e7b5334d055fc7cb6015034	2026-11-29T11:16:31+08:00	docs: regenerate the demo transcript from the current binary
+b9a2443b5e4fc661d60ebdc0627a40fc101c8ea9	2026-11-29T11:15:17+08:00	test: assert the three-number summary and refresh the demo transcript
+6271cefd83dac474d5633cbfe4012d2516231faf	2026-11-29T11:14:16+08:00	fix: count write failures separately and record measured timings
+00d3e6dc0229e1461f3710b850a79285a195c39d	2026-11-29T10:51:16+08:00	fix: refuse non-UTF-8 files and make a write run a transaction
+6ff67fc140f96c7c2e88c51924dae19d25e0cab8	2026-11-27T23:57:06+08:00	ci: print the toolchain version in the e2e job too
+d7621e9a5549e19e301822c1701dc9950376ed83	2026-11-25T13:15:50+08:00	release: 0.4.2
+8a905dbefa1cc66666f2bec1669becd4cd8866ae	2026-11-25T13:14:37+08:00	docs: merge the duplicated documentation section
+30c0be527eb1b2ab78828501c4f8cd55db308e0f	2026-11-25T13:13:27+08:00	test: cover check_addressed and range_of_loc directly
+317b2b7284a91707073c2f424286c3e1fcbef44b	2026-11-25T13:11:20+08:00	docs: help text, exit status, test matrix and dependency licences
+f8a339ce646221d56cfd51790de1374e27ae7af2	2026-11-25T13:09:18+08:00	docs: state requirements, publicity, complexity and the dependency licences
+ae22f3f5f757952197f2b2be1a8744f136acaf27	2026-11-25T12:57:31+08:00	style: format the adapter test
+585fe85cc97802db2b552d759b09b2060d5556d6	2026-11-25T12:38:38+08:00	docs: compare with moonreport and rescope the net contribution
+ba6abd49fee2b2d9e54b148e0cdf21b6bde551da	2026-11-23T18:54:57+08:00	test(cli): smoke-test the command line and run it in CI
+cf68ccdf57fc3c0936b40ebff4c77e242cd0fdfa	2026-11-23T18:32:56+08:00	fix(fix): standard FNV-1a so the snapshot has a reference vector
+628b63c10406193723dc70f7bd4a5e9250cab1d6	2026-11-23T18:24:53+08:00	docs: state input, mechanism, user flow, boundary and case per guarantee
+e0d75ea2ee557e338b17b45d4f0620bac1e30250	2026-11-23T18:10:26+08:00	feat(fix): file snapshot so a re-run is not applied twice
+8430b9e23cc6c87e0b47962297558d4ce9547a72	2026-11-20T19:22:16+08:00	release: 0.3.0 with content-addressed fixes
+512073fe6d0570876e4c70685a9d478451be47fc	2026-11-20T18:33:13+08:00	ci: run check, build and test on wasm-gc, js and native
+9336ff1922b480ca695d680b03d2f8e5cf2978c2	2026-11-20T18:25:52+08:00	docs: state the error-report dependency in the README
+5acf7bf280cb7a2812033b99313fe7db56f0fd84	2026-11-20T18:07:00+08:00	fix(cli): count a written file as applied
+6acf5e3cff2ea4b062c768dd1ef13f9b9aecb6fe	2026-11-20T17:52:26+08:00	fix(fix): content-addressed anchors close the stale and idempotence gaps
+a3cdcb1e9371af04bc6300d9bafea66895dad473	2026-11-18T19:02:28+08:00	fix: remove a machine-specific path from the demo data
+b1b45ee8a151b7fce36295dea7be3fd2af4c5983	2026-11-18T13:23:08+08:00	feat(fix): stale detection and all-or-nothing transactions
+bb1b025a942f6f1a8625881a71dc33f173d282e5	2026-11-18T13:20:39+08:00	style: apply moon fmt and add a runnable example
+a3793e3bff452c9bbb9e5f6d5fe6dccd49bf553e	2026-11-18T13:06:13+08:00	feat(fix): sort, dedupe and group a fix set
+6454482209371b736de8618a6cdd772de07ad5ee	2026-11-18T13:04:47+08:00	docs: state the reuse relationship and refresh the demo
+04c62c3902c8558c76eb6d2d0d34dee4154480b2	2026-11-18T13:01:27+08:00	feat(fix): dry-run diff and a manifest the cli can apply
+ab92d80d77207825f621fdd46d4b0bbf2dd286d0	2026-11-18T12:57:37+08:00	refactor: render through error-report instead of a second renderer
+b0a863e87bdb3421617bdb957601a20c0a515dad	2026-11-18T12:54:29+08:00	feat(fix): apply machine-applicable fixes with safety checks
+53101c080ace3e268e6df6a5f630e245ef417335	2026-11-16T22:58:20+08:00	docs: note the released package in the readme
+779ad1ff5e24f47cf6fa58327473d8f2efd730f5	2026-11-16T22:36:15+08:00	docs: show the ci status in the readme
+2f3f70b4495cc183d04d705ed2963abc8e4f20e1	2026-11-16T22:35:03+08:00	ci: use actions/checkout v5
+d2248031d1779689fe9c5ec3d2349b101afcc461	2026-11-16T18:17:12+08:00	docs: add a demo animation rendered from the real output
+3d5824bd086dd6b44863b7c359485bcc057b6f58	2026-11-15T13:04:23+08:00	docs: mark the CLI as implemented
+9c8fa872c074f6b6c136a89f7816453f1cf938cb	2026-11-15T13:03:27+08:00	feat(cli): ship an errata executable that renders a record
+a990807d4f55d055545badca622a59a12dc9f58c	2026-11-15T12:59:40+08:00	feat(examples): ship a runnable render demo with checked output
+5f26ed80fe1242d5867ddebb35f2ce281b33c7a2	2026-11-15T12:58:42+08:00	feat(cli): read the compiler json diagnostic format
+59d2fb324184f9f677d08af296e86dbf9d47effc	2026-11-15T12:50:41+08:00	feat(render_html): wrap the snippet in an escaped html figure
+b6faee44b78dc0358854c8cb8352fe7921f55986	2026-11-15T12:44:38+08:00	feat(render_ansi): render a diagnostic as a plain-text snippet
+5151781ae7af1b8cb512eac1094aadef160e4987	2026-11-15T12:40:09+08:00	feat(width): measure display columns for utf8 text
+41c2bccfde041b7212b940bb617e34629894aaf1	2026-11-15T12:37:57+08:00	feat(diagnostic): model severity, labelled spans and notes
+4ab4e5851a16e07c3d4c8f7a7b575feb700c29b6	2026-11-15T12:36:03+08:00	feat(span): map byte offsets to 1-based line and column
+c0aaf0861aa757c78397540ec989bd6c3e7f700d	2026-11-15T12:36:03+08:00	docs: add design notes, provenance and ADR 0001
+d5a75c2b1b670d604cfa209c94ec5caeaa35372b	2026-11-15T12:36:03+08:00	chore: scaffold MoonBit module and crate layout
