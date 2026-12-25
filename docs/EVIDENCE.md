@@ -18,16 +18,16 @@
 | 项目 | 申报书快照（0.5.3） | 当前仓库 | 证据 |
 | --- | --- | --- | --- |
 | 版本号 | “随 @0.5.3 交付” | `moon.mod` 为 0.5.5；mooncakes 最新 0.5.5 | `moon.mod:3`；第 3 节 |
-| HEAD | `b97c74b`（0.5.3） | `cfd167f`（80 条，2026-12-25T18:58:35+08:00 作者时间）；相对内容基线 `99972fb` 只改文档/证据，`crates`、`cmd`、`examples` 未变 | `docs/evidence/git-log-cfd167f.txt`（80 行，仅 SHA/时间/标题，不含作者邮箱）；`git diff --name-status 99972fb cfd167f` |
-| 提交总数 | 55（`b97c74b`） | **80**（`cfd167f`） | `docs/evidence/commit-count.txt`（`cfd167f 80`）；`git rev-list --count cfd167f` = 80 |
+| HEAD | `b97c74b`（0.5.3） | `f951a00`（81 条，2026-12-25T19:03:20+08:00 作者时间）；相对内容基线 `99972fb` 只改文档/证据，`crates`、`cmd`、`examples` 未变 | `docs/evidence/git-log-f951a00.txt`（81 行，仅 SHA/时间/标题，不含作者邮箱）；`git diff --name-status 99972fb f951a00` |
+| 提交总数 | 55（`b97c74b`） | **81**（`f951a00`） | `docs/evidence/commit-count.txt`（`f951a00 81`）；`git rev-list --count f951a00` = 81 |
 | tag | 无 v0.5.3 | `v0.5.3`→`b97c74b`、`v0.5.4`→`da7e595`、`v0.5.5`→`1283cc0` | 本节下文 |
 | 白盒测试 | 65 passed | 66 passed（三目标） | 第 5 节 |
 | 烟测 | 41 passed | 48 assertions | 第 5 节 |
-| CI | run `48043615952`（`b97c74b`，四作业 success） | 证据基线 `4d67257` 的 run `51092667117`；当前 HEAD `cfd167f` 的 run `51774065247`（均四作业 success）；更早基线的 run 见第 4 节 | 第 4 节 |
+| CI | run `48043615952`（`b97c74b`，四作业 success） | 证据基线 `4d67257` 的 run `51092667117`；当前 HEAD `f951a00` 的 run `51774647620`（均四作业 success）；更早基线的 run 见第 4 节 | 第 4 节 |
 
-本表对应已推送的 HEAD `cfd167f`（80 条）。本文件本次回填自身又会生成一条新文档提交，
+本表对应已推送的 HEAD `f951a00`（81 条）。本文件本次回填自身又会生成一条新文档提交，
 HEAD 再前进 1 条并生成新 run；该 run 的结论以 Actions 列表为准，本表不预先声明，
-不要把 80 当成本次回填提交后的最终条数。
+不要把 81 当成本次回填提交后的最终条数。
 
 `b97c74b` 实测就是 55 条（`git rev-list --count b97c74b` = 55），申报书数字在快照时刻
 准确。其后 `ed7aab1`、`bd78119`、`da7e595`（0.5.4）为文档/帮助文本；`519c9df` 是
@@ -39,14 +39,14 @@ rebase 合并到 main 的提交，标题里的 `(#2)` 指 issue #2（不是 PR #
 
 `git diff --name-status 6723b13 99972fb` 共 20 个文件，全部是 `docs/`、`README.md`、
 `CHANGELOG.md`；`git diff --name-status 6723b13 99972fb -- crates cmd examples` 输出为空。
-`git diff --name-status 99972fb cfd167f` 为 33 个文件，全部在 `docs/`、`README.md`、
-`CHANGELOG.md` 下；`git diff --name-status 99972fb cfd167f -- crates cmd examples` 输出为空。
-因此 **55 与 80、`b97c74b` 与 `cfd167f` 的差别除 `519c9df` 外都只是文档与证据**，
-库代码、CLI 代码和示例与 `6723b13` 相同。当前 HEAD `cfd167f` 的 80 条提交清单见
-`docs/evidence/git-log-cfd167f.txt`（只含 SHA、作者时间与标题，不含作者邮箱）；
-`git-log-fe44d54.txt`、`git-log-c208d73.txt`、`git-log-4d67257.txt`、`git-log-2786882.txt`
-是此前历史状态的清单，只作历史记录保留；旧 `docs/evidence/git-log-iso.txt` 生成时停在
-`6723b13`，同样只作历史记录。
+`git diff --name-status 99972fb f951a00` 为 35 个文件，全部在 `docs/`、`README.md`、
+`CHANGELOG.md` 下；`git diff --name-status 99972fb f951a00 -- crates cmd examples` 输出为空。
+因此 **55 与 81、`b97c74b` 与 `f951a00` 的差别除 `519c9df` 外都只是文档与证据**，
+库代码、CLI 代码和示例与 `6723b13` 相同。当前 HEAD `f951a00` 的 81 条提交清单见
+`docs/evidence/git-log-f951a00.txt`（只含 SHA、作者时间与标题，不含作者邮箱）；
+`git-log-cfd167f.txt`、`git-log-fe44d54.txt`、`git-log-c208d73.txt`、`git-log-4d67257.txt`、
+`git-log-2786882.txt` 是此前历史状态的清单，只作历史记录保留；旧 `docs/evidence/git-log-iso.txt`
+生成时停在 `6723b13`，同样只作历史记录。
 
 ### v0.5.3 的基线提交与补打 tag
 
@@ -87,8 +87,8 @@ rebase 合并到 main 的提交，标题里的 `(#2)` 指 issue #2（不是 PR #
 - 2026-12-22 再次核对：PR #4 以 rebase 合并，本地 HEAD = 远端 main =
   `6723b131bc57ebc327c9285c24982f7db21bb102`，72 条，`git status` 干净；
   `git ls-remote origin refs/heads/main` 返回同一 SHA。其后本文件的更新只改 `docs/`。
-- 2026-12-25 本轮核对：已推送 HEAD `cfd167fec74bc4ab47c3bd6c781d0a64de51b73c`，
-  `git ls-remote origin refs/heads/main` 返回同一 SHA，`git rev-list --count HEAD` = 80；
+- 2026-12-25 本轮核对：已推送 HEAD `f951a002984ca1f59c351e9e9c470730187e04bd`，
+  `git ls-remote origin refs/heads/main` 返回同一 SHA，`git rev-list --count HEAD` = 81；
   本轮回填只改 `README.md` 与 `docs/`，本文件本次回填提交本身尚未推送，其新 run 待 Actions
   生成（改动清单见第 3、4、9、14 节）。
 
@@ -124,10 +124,10 @@ rebase 合并到 main 的提交，标题里的 `(#2)` 指 issue #2（不是 PR #
 
 ### 0.5.5 之后的提交不改源码（0.5.6 未发布）
 
-0.5.5 包对应 `1283cc0`。其后直到 `cfd167f` 的提交只改 README、`docs/`、`examples/`、
+0.5.5 包对应 `1283cc0`。其后直到 `f951a00` 的提交只改 README、`docs/`、`examples/`、
 `tools/` 与 `.gitattributes`，`crates/` 与 `cmd/` 未动（`git diff --name-status 1283cc0
-cfd167f -- crates cmd` 为空）。用同一个脚本把 0.5.5 包与证据基线 `4d67257` 再比一次：
-`4d67257` 与当前 `cfd167f` 的 `crates/`+`cmd/` 树逐文件相同（`git diff 4d67257 cfd167f
+f951a00 -- crates cmd` 为空）。用同一个脚本把 0.5.5 包与证据基线 `4d67257` 再比一次：
+`4d67257` 与当前 `f951a00` 的 `crates/`+`cmd/` 树逐文件相同（`git diff 4d67257 f951a00
 -- crates cmd` 为空），故该比对结论对当前 HEAD 同样成立。
 
 - 2026-12-23 实跑命令：`python tools/compare_package.py --commit 4d67257 --package <0.5.5
@@ -135,7 +135,7 @@ cfd167f -- crates cmd` 为空）。用同一个脚本把 0.5.5 包与证据基�
   共同 47：41 个逐字节相同、6 个不同）。
 - 6 个不同文件：`README.md`、`CHANGELOG.md`、`docs/DEPENDENCIES.md`、`docs/demo.gif`、
   `tools/demo/commands.txt`、`tools/demo/outputs.txt`；其余共同文件相同。
-- **`crates/` + `cmd/` 共 23 个文件，逐个字节与 `cfd167f` 相同，`differences: 0`**（结果
+- **`crates/` + `cmd/` 共 23 个文件，逐个字节与 `f951a00` 相同，`differences: 0`**（结果
   追加在 `docs/evidence/package-0.5.5-vs-4d67257.txt` 末尾；`crates/cmd` 自 `1283cc0` 起
   未变）。`docs/EVIDENCE.md`、`docs/DEVLOG.md`、`docs/evidence/**`、`docs/submission/`、
   `.gitattributes` 等 66 个文件是包外新增内容。
@@ -185,7 +185,8 @@ cfd167f -- crates cmd` 为空）。用同一个脚本把 0.5.5 包与证据基�
 | https://github.com/cp15695540483/errata/actions/runs/51731120520 | `2786882` | 2026-12-25T05:20:56Z | success | check (native)/(wasm-gc)/(js)、e2e 全部 success（amend 前的中间提交） |
 | https://github.com/cp15695540483/errata/actions/runs/51732096943 | `c208d73` | 2026-12-25T05:28:44Z | success | check (js)/(native)/(wasm-gc)、e2e 全部 success（前一提交） |
 | https://github.com/cp15695540483/errata/actions/runs/51773450809 | `fe44d54` | 2026-12-25T10:52:20Z | success | check (native)/(wasm-gc)/(js)、e2e 全部 success（前一提交） |
-| https://github.com/cp15695540483/errata/actions/runs/51774065247 | `cfd167f` | 2026-12-25T10:57:32Z | success | check (js)/(wasm-gc)/(native)、e2e 全部 success（已推送 HEAD `cfd167f`） |
+| https://github.com/cp15695540483/errata/actions/runs/51774065247 | `cfd167f` | 2026-12-25T10:57:32Z | success | check (js)/(wasm-gc)/(native)、e2e 全部 success（前一提交） |
+| https://github.com/cp15695540483/errata/actions/runs/51774647620 | `f951a00` | 2026-12-25T11:02:16Z | success | check (wasm-gc)/(native)/(js)、e2e 全部 success（已推送 HEAD `f951a00`） |
 
 - 内容基线 `99972fb` 的 run 是 `51020433632`（第 57 号运行）；`gh run view 51020433632
   --json status,conclusion,headSha,jobs` 原始结果存为 `docs/evidence/ci-51020433632.json`，
@@ -199,9 +200,10 @@ cfd167f -- crates cmd` 为空）。用同一个脚本把 0.5.5 包与证据基�
   `docs/evidence/ci-51092667117.json`，字段为 `status=completed`、`conclusion=success`、
   `headSha=4d67257d32a1ff16f0f504525699f9f32f28e58a`、`createdAt=2026-12-22T15:13:53Z`、
   `event=push`，四个作业 `check (native)`、`check (wasm-gc)`、`check (js)`、`e2e` 均为
-  `completed/success`。`4d67257` 与当前 `cfd167f` 的 `crates/`+`cmd/` 相同，该结论对当前 HEAD 同样成立。
-- 2026-12-25 四次 run（原始 JSON：`docs/evidence/ci-51731120520.json`、
-  `ci-51732096943.json`、`ci-51773450809.json`、`ci-51774065247.json`）：
+  `completed/success`。`4d67257` 与当前 `f951a00` 的 `crates/`+`cmd/` 相同，该结论对当前 HEAD 同样成立。
+- 2026-12-25 五次 run（原始 JSON：`docs/evidence/ci-51731120520.json`、
+  `ci-51732096943.json`、`ci-51773450809.json`、`ci-51774065247.json`、
+  `ci-51774647620.json`）：
   - `51731120520`：`headSha=2786882067d494f53c739e6b2d1468ec87f8fb1c`、
     `createdAt=2026-12-25T05:20:56Z`、`event=push`，四作业 `check (native)`、
     `check (wasm-gc)`、`check (js)`、`e2e` 均 `completed/success`；`2786882` 后被 amend
@@ -215,7 +217,10 @@ cfd167f -- crates cmd` 为空）。用同一个脚本把 0.5.5 包与证据基�
   - `51774065247`（第 66 号运行）：`headSha=cfd167fec74bc4ab47c3bd6c781d0a64de51b73c`、
     `createdAt=2026-12-25T10:57:32Z`、`event=push`，四作业 `check (js)`、
     `check (wasm-gc)`、`check (native)`、`e2e` 均 `completed/success`。
-- 本文件本次回填提交在 `cfd167f` 之后，其新 run 由 Actions 在推送后生成；运行列表见
+  - `51774647620`（第 67 号运行）：`headSha=f951a002984ca1f59c351e9e9c470730187e04bd`、
+    `createdAt=2026-12-25T11:02:16Z`、`event=push`，四作业 `check (wasm-gc)`、
+    `check (native)`、`check (js)`、`e2e` 均 `completed/success`。
+- 本文件本次回填提交在 `f951a00` 之后，其新 run 由 Actions 在推送后生成；运行列表见
   https://github.com/cp15695540483/errata/actions?query=branch%3Amain ，该 run 结论以
   Actions 列表为准，本文件不预先声明。
 - 其后的文档提交 `6fa5de2` 与 `cfe764c` 各生成一次 run：`51057452050` 与 `51057902839`，
@@ -439,8 +444,8 @@ cannot write examples/vignette/rollback/q.mbt
 
 - `docs/DEVLOG.md`：按日期记录每次提交、当时的决策与验证命令；0.5.3/0.5.4/0.5.5 三个 tag
   的补打与发布时间证明也写在其中。该文件头部仍写“67 条，截至 `971dd53c`”，是当时的快照；
-  当前 80 条见第 1 节与 `commit-count.txt`。按是否触及 `crates/`/`cmd/` 统计：80 条中 34 条
-  触及代码、46 条只改文档/证据；最后一次代码提交是 `519c9df`（2026-12-18），其后 18 条
+  当前 81 条见第 1 节与 `commit-count.txt`。按是否触及 `crates/`/`cmd/` 统计：81 条中 34 条
+  触及代码、47 条只改文档/证据；最后一次代码提交是 `519c9df`（2026-12-18），其后 19 条
   全部是文档/证据/演示，原始统计见 `docs/evidence/commit-distribution.txt`。建议在 DEVLOG
   补一段这组数字的“代码冻结”说明，本轮未改 DEVLOG。
 - 提交集中在 2026-11-15 至 2026-12-22 的 18 个日期；Issues 2 条（#1 关闭、#2 开启）、
@@ -457,10 +462,10 @@ cannot write examples/vignette/rollback/q.mbt
 | --- | --- | --- |
 | 0 | 提交作者元数据 | 已核对：当前 main 全部提交作者/提交者均为 `cp15695540483@users.noreply.github.com`（`git log --pretty=%ae` 去重后仅一个邮箱）；旧 `5521646`/`4d67257` 已被 amend 移出历史，无需 force-push |
 | 1 | 报名回执与群记录 | **待补：缺飞书问卷提交成功回执、缺赛事群成员截图（昵称=GitHub ID、带时间戳）；需参赛者本人提供打码图**。目录与命名见 `docs/submission/README.md`，issue #2，第 9 节 |
-| 2 | 匿名浏览器核验 | 已提供：13 张页面截图 + 访问时间，`docs/evidence/browser-check.md`、`browser/`（第 4 节）；证据基线 `4d67257` 的 run 51092667117、当前 HEAD `cfd167f` 的 run 51774065247 页面截图待补，两 run 以 `gh run view` 原始 JSON 记录 |
-| 3 | HEAD 的 CI | 已提供：当前 HEAD `cfd167f` 的 run `51774065247` 四作业 success，JSON `docs/evidence/ci-51774065247.json`；前一提交 `fe44d54` 的 run `51773450809`、`c208d73` 的 `51732096943`、amend 前提交 `2786882` 的 `51731120520` 同样四作业 success；证据基线 `4d67257` 的 `51092667117`、内容基线 `99972fb` 的 `51020433632` 等历史 run 见第 4 节；PR #3 标题 `(#2)` 是 `Refs #2` 的 issue 引用，不是 PR 编号，已说明 |
+| 2 | 匿名浏览器核验 | 已提供：13 张页面截图 + 访问时间，`docs/evidence/browser-check.md`、`browser/`（第 4 节）；证据基线 `4d67257` 的 run 51092667117、当前 HEAD `f951a00` 的 run 51774647620 页面截图待补，两 run 以 `gh run view` 原始 JSON 记录 |
+| 3 | HEAD 的 CI | 已提供：当前 HEAD `f951a00` 的 run `51774647620` 四作业 success，JSON `docs/evidence/ci-51774647620.json`；前一提交 `cfd167f` 的 `51774065247`、`fe44d54` 的 `51773450809`、`c208d73` 的 `51732096943`、amend 前提交 `2786882` 的 `51731120520` 同样四作业 success；证据基线 `4d67257` 的 `51092667117`、内容基线 `99972fb` 的 `51020433632` 等历史 run 见第 4 节；PR #3 标题 `(#2)` 是 `Refs #2` 的 issue 引用，不是 PR 编号，已说明 |
 | 4 | 官网逐栏核对 | 已填：17 栏对照表 + 4 条口径差异，`docs/evidence/official-site-check.md`（第 14 节）；Token 条款、额度使用方法、组织单位/联合高校/合作社区名称 2026-12-25 已补录到该文件末尾 |
-| 5 | 版本差异对照 | 已提供：第 1 节表覆盖 0.5.3/`b97c74b`/55 条/65/41/`48043615952` → 0.5.5/`cfd167f`/80 条/66/48/`51092667117`→`51774065247`，并写明 `b97c74b`→`cfd167f` 的增量除 `519c9df` 外只差文档/证据、`crates` 与 `cmd` 相同；三个 tag 均标注为事后补打 |
+| 5 | 版本差异对照 | 已提供：第 1 节表覆盖 0.5.3/`b97c74b`/55 条/65/41/`48043615952` → 0.5.5/`f951a00`/81 条/66/48/`51092667117`→`51774647620`，并写明 `b97c74b`→`f951a00` 的增量除 `519c9df` 外只差文档/证据、`crates` 与 `cmd` 相同；三个 tag 均标注为事后补打 |
 | 6 | 0.5.5 包与仓库 | 已提供：6 个差异文件逐项说明（含 `CHANGELOG.md`；旧记录在 `bb255ff` 树 88 文件时生成，当时 CHANGELOG 相同、只有 5 个差异）、`crates`+`cmd` 23 文件差异 0、9 个 vignette 夹具未随包发布、0.5.6 明确不发布（第 3 节） |
 | 7 | 全新干净目录复现 | 已提供：`6723b13`、`99972fb`、`4d67257` 三次 clone + check/test/e2e/demo/三场景，含耗时与退出码，`clean-clone-6723b13.log`、`clean-clone-99972fb.log`、`final-verification-2026-12-23.txt`（第 5、6、10 节） |
 | 8 | README 四要素与 demo | README 目标/安装/使用/示例齐全；demo.gif 录制于代码树 `971dd53c`、随 `d575a44` 入库，之后未变（第 8 节） |
@@ -482,7 +487,7 @@ cannot write examples/vignette/rollback/q.mbt
 | 三版 tag 与提交 | 已提供：第 1 节（三个均为事后补打） |
 | mooncakes 三版页面 / 时间 / checksum | 已提供：第 3 节，页面可直接点开 |
 | 包内容与提交逐文件一致 | 已提供：`docs/evidence/package-0.5.x.txt` |
-| CI run 与四作业 | 已提供：第 4 节（当前 HEAD `51774065247`；前一提交 `51773450809`、`51732096943`、中间提交 `51731120520`；历史基线 `51092667117`/`51020433632`/`50637254941`/`51058288253`） |
+| CI run 与四作业 | 已提供：第 4 节（当前 HEAD `51774647620`；前一提交 `51774065247`、`51773450809`、`51732096943`、中间提交 `51731120520`；历史基线 `51092667117`/`51020433632`/`50637254941`/`51058288253`） |
 | 本地测试 / e2e / 示例 | 已提供：第 5 节，原始日志在 `docs/evidence/` |
 | 三个场景 | 已提供：第 6 节（`6723b13`、`99972fb`、`4d67257` 三次干净克隆复现） |
 | 来源披露四项与许可 | 已提供：第 7 节 |

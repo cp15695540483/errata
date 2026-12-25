@@ -1,6 +1,6 @@
-# commit distribution, HEAD cfd167f
-total: 80
+# commit distribution, HEAD f951a00
+total: 81
 commits touching crates/ or cmd/: 34
-doc/evidence-only commits: 46
+doc/evidence-only commits: 47
 last code commit: 519c9dfd002d805b05d1472ef07d29ab0caf2bb4 2026-12-18T22:58:05+08:00 fix: check the manifest snapshot before printing a preview
-commits after last code commit: 18
+commits after last code commit: 19
