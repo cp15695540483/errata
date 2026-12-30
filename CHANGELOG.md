@@ -4,6 +4,8 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ## Unreleased
 
+Nothing in this section is published: 0.5.5 is the latest release, and it does not contain `apply_fixpoint`.
+
 ### Added
 
 - `apply_fixpoint(text, producer, max_rounds)` in `crates/fix/fixpoint.mbt`:

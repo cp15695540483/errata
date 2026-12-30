@@ -23,7 +23,7 @@ safely. errata does that, and reuses error-report for everything else.
 | Unified-style diff for a dry run | implemented |
 | `errata fix <manifest> [--write]` | implemented |
 | `errata render <json-record> <source>` through error-report | implemented |
-| Fixpoint loop that re-checks after applying | implemented: `apply_fixpoint` repeats a caller-supplied producer until it returns no fix, with a mandatory round cap; library-only, the CLI is still one pass |
+| Fixpoint loop that re-checks after applying | implemented on `main`, unreleased: `apply_fixpoint` repeats a caller-supplied producer until it returns no fix, with a mandatory round cap; library-only, the CLI is still one pass. Not in 0.5.5, the latest published package |
 | Report set: sort, dedupe, group, summary counts | implemented |
 | Per-outcome exit codes | not implemented |
 
@@ -295,7 +295,7 @@ match @fix.apply("let y = x + 1", fixes) {
 }
 ```
 
-`@fix.apply_fixpoint(text, producer, max_rounds)` repeats a fix producer until it returns no fix. `max_rounds` is mandatory, so a producer that never settles stops instead of hanging: `Converged` means no further fix (or a set that changes nothing), `Refused` carries the text of the round that failed the checks, and `LimitReached` returns the last text while the producer still proposes. The CLI stays one pass; the loop is library-only.
+`@fix.apply_fixpoint(text, producer, max_rounds)` repeats a fix producer until it returns no fix. `max_rounds` is mandatory, so a producer that never settles stops instead of hanging: `Converged` means no further fix (or a set that changes nothing), `Refused` carries the text of the round that failed the checks, and `LimitReached` returns the last text while the producer still proposes. The CLI stays one pass; the loop is library-only. It is on `main` only: 0.5.5, the latest published package, predates it and does not export `apply_fixpoint`, so `moon add cp15695540483/errata@0.5.5` gives the API set without it.
 
 ## Documentation
 
