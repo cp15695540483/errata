@@ -628,3 +628,15 @@ cannot write examples/vignette/rollback/q.mbt
 
 第 10 节原句写“README 的 Requirements 已写明……以及首次安装后先 `moon update`”。当时
 README 实际并未写这一句（本轮补上，见 15.2）。原句保留不改，以本节为准。
+
+## 16. 2026-12-30 发布 0.6.0（更正 15.4 与第 3 节）
+
+- 授权：mooncakes 账号已切换为 `cp15695540483`（`moon whoami` 返回该账号，`~/.moon/credentials.json` 的 `username` 同步），因此 15.4 记的“发布授权未取得、故不发布”只对当时成立，不再是当前状态。
+- 版本口径：按 15.4 的判断用 `feat` 版本、不发 0.5.6 补丁版，`moon.mod` 由 0.5.5 升到 0.6.0，提交 `350a581`（3 文件 +5/−7：`moon.mod`、README 功能表与 Install、CHANGELOG 的 `## 0.6.0 - 2026-12-30`）。`467094d` 里写的“unreleased on main”措辞随发布删除。
+- 提交前实跑：`moon check --deny-warn` 0；`moon test --deny-warn` default / wasm-gc / js 各 73/73；`moon fmt --check` 0；`bash tools/e2e.sh` 48 passed / 0 failed / 0 skipped。工具链改写的三个 `pkg.generated.mbti` 已还原到 HEAD 字节，提交只含上述 3 个文件。
+- CI：`350a581` 的 run `52768365455` 四作业（check js/native/wasm-gc、e2e）均 success，之后才发布。
+- 发布：`moon publish --dry-run` exit 0（打包 zip 解包后再 `moon check` 通过，`Server status: 202 Accepted`）；`moon publish` exit 0（`Server status: 200 OK`）。原始输出与退出码见 `docs/evidence/release-0.6.0.log`。
+- mooncakes 现状（API 原始响应存 `docs/evidence/mooncakes-module-0.6.0.json`）：`latest_version` 0.6.0，共 15 个版本，`build_status=success`，`created_at` 2026-12-30T22:19:56+08:00（14:19:56Z），checksum `59e256b67112fa435da17953f0c243d376cfa1b52c25a928baa19bfec82e6029`。
+- 实拉验证：`%TEMP%\errata-consumer-0601\consumer` 中 `moon add cp15695540483/errata@0.6.0`，`moon check --deny-warn` exit 0，`.mooncakes` 内 `crates/fix/pkg.generated.mbti` 含 `pub fn apply_fixpoint(...)`，即该 API 真在 0.6.0 包里、不只存在于 main。`moon new` 报的符号链接警告是本机 Windows 账号无 Developer Mode 所致，与包无关。
+- 第 3 节标题的“0.5.3 / 0.5.4 / 0.5.5”与其中“0.5.6 不发布”按原文保留：0.5.6 确实没发，本次发的是 0.6.0；口径以本节为准。
+- 本节只记录这次发布，不补写任何历史提交或截图。

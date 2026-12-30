@@ -1,0 +1,95 @@
+errata 0.6.0 release record
+date: 2026-12-30, UTC+8, Windows local repo E:\p的项目\errata
+HEAD at release: 350a581 ("feat: release 0.6.0 with apply_fixpoint")
+Output below is pasted from the terminal that produced it (a few `$` lines name
+the command that the one-line PowerShell summary came from, as marked); the exit
+codes are the ones the shell reported, not re-typed conclusions.
+
+== git state before publishing ==
+
+$ git ls-remote origin refs/heads/main
+350a5818785b60d8c5afdd8cf4e8c25543b3681c	refs/heads/main
+
+$ gh run list --limit 3 --json databaseId,headSha,status,conclusion    (polled until completed)
+$ gh run view 52768365455 --json status,conclusion,headSha,jobs
+RUN 52768365455 completed/success sha=350a581     (PowerShell summary of that JSON)
+check (js): completed/success
+check (native): completed/success
+check (wasm-gc): completed/success
+e2e: completed/success
+
+== moon publish --dry-run (exit 0) ==
+
+Running moon check ...
+Finished. moon: ran 14 tasks, now up to date
+Check passed
+validating packaged zip: \\?\E:\p的项目\errata\_build\publish\cp15695540483-errata-0.6.0.zip
+extracting packaged zip to \\?\E:\p的项目\errata\_build\publish\verify\mooncake_publish_checkryjnvZ
+running moon check on extracted package
+Running moon check ...
+Using cached moonbitlang/x@0.5.7
+Using cached marianoguerra/error-report@0.1.2
+Finished. moon: ran 14 tasks, now up to date
+Check passed
+Server status: 202 Accepted
+DRYRUN_EXIT=0
+
+== moon publish (exit 0) ==
+
+Running moon check ...
+Finished. moon: no work to do
+Check passed
+validating packaged zip: \\?\E:\p的项目\errata\_build\publish\cp15695540483-errata-0.6.0.zip
+extracting packaged zip to \\?\E:\p的项目\errata\_build\publish\verify\mooncake_publish_check3RPChB
+running moon check on extracted package
+Running moon check ...
+Using cached marianoguerra/error-report@0.1.2
+Using cached moonbitlang/x@0.5.7
+Finished. moon: ran 14 tasks, now up to date
+Check passed
+Server status: 200 OK
+PUBLISH_EXIT=0
+
+== moon view cp15695540483/errata@0.6.0 ==
+
+cp15695540483/errata@0.6.0
+Description: Apply machine-applicable fixes safely: refuse overlap, keep order independent, diff before writing. Rendering is delegated to marianoguerra/error-report.
+License: MIT
+Repository: https://github.com/cp15695540483/errata
+Published: 2026-12-30T14:19:56.570608+00:00
+Downloads: 252
+Latest: 0.6.0
+Versions: 15 (use --versions to list)
+
+== registry API ==
+
+GET https://mooncakes.io/api/v0/modules/cp15695540483/errata
+latest=0.6.0 build=success version=0.6.0 created=12/30/2026 22:19:56 checksum=59e256b67112fa435da17953f0c243d376cfa1b52c25a928baa19bfec82e6029
+(raw response saved as docs/evidence/mooncakes-module-0.6.0.json)
+
+== fresh project, package actually pulled ==
+
+$ moon new consumer
+Warning: Could not create symbolic link consumer\README.md; skipping: OSError("@fs.symlink(): \"README.mbt.md\" => \"consumer\\\\README.md\": 客户端没有所需的特权。") Enable Developer Mode or run with administrator privileges to allow symbolic links.
+Created cp15695540483/consumer at consumer
+
+$ moon add cp15695540483/errata@0.6.0
+Registry index updated successfully
+Using cached moonbitlang/x@0.5.7
+Using cached marianoguerra/error-report@0.1.2
+Downloading cp15695540483/errata@0.6.0
+
+$ moon check --deny-warn
+Finished. moon: ran 7 tasks, now up to date
+CHECK_EXIT=0
+
+$ Get-Content moon.mod   (dependency part)
+import {
+  "cp15695540483/errata@0.6.0",
+}
+
+$ Select-String -Path .mooncakes/cp15695540483/errata/crates/fix/pkg.generated.mbti -Pattern apply_fixpoint
+pub fn apply_fixpoint(String, (String) -> Array[@error-report.Fix], Int32) -> FixpointOutcome
+
+The symlink warning is from `moon new` on this Windows account (no Developer
+Mode / admin), not from errata; the dependency download and check were unaffected.
