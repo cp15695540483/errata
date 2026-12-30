@@ -4,6 +4,20 @@ The format follows Keep a Changelog and the project uses Semantic Versioning.
 
 ## Unreleased
 
+### Added
+
+- `apply_fixpoint(text, producer, max_rounds)` in `crates/fix/fixpoint.mbt`:
+  applies the producer's fix set, asks it again for the new text, and stops at
+  the first of three outcomes. `Converged` means no further fix, or a set whose
+  application changes no byte (asking again would repeat it). `Refused` returns
+  the text of the round that failed the range, boundary or overlap checks.
+  `LimitReached` returns the last text when the cap is spent while the producer
+  still proposes. The cap is required, so a producer that never settles cannot
+  hang a batch; the CLI remains one pass.
+- `crates/fix/fixpoint_wbtest.mbt`: seven white-box tests for the three outcomes,
+  a no-op set, a zero cap, and a refusal on the first and on a later round.
+  Test count 66 -> 73 on default, wasm-gc and js.
+
 ### Docs
 
 - Re-ran scenarios 2 and 3 against the current tree in a copy outside the

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "cp15695540483/errata/crates/fix"
 
 import {
@@ -11,6 +11,8 @@ pub fn apply(String, Array[@error-report.Fix]) -> ApplyOutcome
 pub fn apply_addressed(String, Array[AddressedFix]) -> ApplyOutcome
 
 pub fn apply_all(Array[FilePlan], Array[String]) -> TransactionOutcome
+
+pub fn apply_fixpoint(String, (String) -> Array[@error-report.Fix], Int32) -> FixpointOutcome
 
 pub fn apply_verified(String, Array[@error-report.Fix]) -> ApplyOutcome
 
@@ -65,6 +67,12 @@ pub(all) struct FilePlan {
   path : String
   fixes : Array[@error-report.Fix]
   snapshot : String?
+}
+
+pub(all) enum FixpointOutcome {
+  Converged(String, Int32)
+  LimitReached(String, Int32)
+  Refused(String, Refusal, Int32)
 }
 
 pub(all) struct Group {

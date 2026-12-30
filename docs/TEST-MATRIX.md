@@ -17,6 +17,7 @@ for f in crates/fix/*.mbt crates/moonc/*.mbt; do grep -h "^pub fn " "$f"; done \
 | `apply` | 42 | yes |
 | `apply_addressed` | 10 | yes |
 | `apply_all` | 6 | yes |
+| `apply_fixpoint` | 7 | yes |
 | `apply_verified` | 6 | yes |
 | `check` | 7 | yes |
 | `check_addressed` | 2 | yes |
@@ -37,6 +38,6 @@ for f in crates/fix/*.mbt crates/moonc/*.mbt; do grep -h "^pub fn " "$f"; done \
 | `unique_count` | 4 | yes |
 | `verify` | 2 | yes |
 
-Total white-box tests: 66 (wasm-gc, js and native; the same count passes on each target).
+Total white-box tests: 73 (wasm-gc, js and native; the same count passes on each target).
 
 Every public function is named in at least one test.

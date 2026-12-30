@@ -101,3 +101,21 @@
 - 提交集中在 2026-11-15 至 2026-12-22 的 18 个日期，属于单人顺序开发。
 - 后续功能修复从 issue 开始、经 PR 合并；纯证据/文档回填允许直接提交到 `main`，并在
   EVIDENCE 记录对应 CI run；本文件不追溯改写既有提交。
+
+### Fixpoint 收敛循环（2026-12-30）
+
+- 新增 `crates/fix/fixpoint.mbt`：`apply_fixpoint(text, producer, max_rounds)` 反复用当前文本调用
+  调用方给出的 producer，直到它不再返回 fix。终止有三种：`Converged`（producer 返回空集，或返回
+  的集合应用后一个字节都没变——再问只会重复，故视为不动点）、`Refused`（某轮未通过 range、
+  boundary、overlap 检查，返回该轮输入文本，未被改动）、`LimitReached`（轮数用尽而 producer 仍有
+  fix，返回最后一版文本）。`max_rounds` 必须由调用方给出，因此不收敛的 producer 只会耗尽上限，
+  不会挂住批处理；上限为 0 时仍问一次 producer，用于区分“无事可做”和“有 fix 但被上限拦住”。
+- CLI 仍保持一次应用（README 功能表写明 library-only），本轮不改 `cmd/errata/main.mbt`。
+- 测试 `crates/fix/fixpoint_wbtest.mbt` 7 条：两轮收敛、上限截断、零上限、字节不变的空操作集、
+  首轮拒绝、次轮拒绝（保留被拒那轮的文本）。
+- 验证（2026-12-30，本机 Windows，moon `0.1.20261218`）：`moon check --deny-warn` exit 0；
+  `moon test --deny-warn` 的 default / wasm-gc / js 三目标各 73 passed / 0 failed；
+  `bash tools/e2e.sh` 48 passed / 48 assertions，exit 0；`moon run examples/autofix_demo` exit 0，
+  输出仍为 `applied: let y = y + 1` 与 `refused: fixes 0 and 1 overlap`。
+- 未做：`Per-outcome exit codes` 保持 not implemented；0.5.6 未发布（mooncakes 当前登录账号为
+  `qqq66668`，不是 `cp15695540483`，没有该模块的发布授权）。
