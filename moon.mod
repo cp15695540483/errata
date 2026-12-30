@@ -1,6 +1,6 @@
 name = "cp15695540483/errata"
 
-version = "0.5.5"
+version = "0.6.0"
 
 readme = "README.md"
 
