@@ -522,3 +522,109 @@ cannot write examples/vignette/rollback/q.mbt
   奖励金额。2026-12-25 本次重读未另存截图，旧截图 `browser/official-site.png` 为
   2026-12-22 会话留存。
 
+
+## 15. 2026-12-30 增量整改记录（P4 / P1 / P2 / P3）
+
+本节只追加本轮（2026-12-30，+0800）的事实；上面的历史章节与 `docs/evidence/` 里的旧日志
+不改写、不删除。当前 HEAD 为 `43c0dab`，`git rev-list --count HEAD` = 85（本文件这次提交
+之后再加 1 条，其 run 以 Actions 列表为准，本节不预先声明）。
+
+### 15.1 GitHub 仓库 description（P4）
+
+- 命令：`gh repo edit cp15695540483/errata --description "Apply machine-applicable fixes safely
+  in MoonBit: refuse overlap, snapshot guard, transactional writes, diff before writing"`。
+  执行前 `gh api repos/cp15695540483/errata` 显示 `permissions.admin=true`，账号为
+  `cp15695540483`（`gh auth switch --user cp15695540483` 之后；此前活动账号是 `LL728`，
+  `git push` 一度被凭据助手里缓存的 `Xcsa-ee` 拒绝，切回后 `gh auth git-credential` 返回
+  `cp15695540483`，推送恢复）。
+- 回读：`gh repo view cp15695540483/errata --json description --jq .description` 返回与上面
+  逐字相同的字符串；GitHub 首页原描述（“Readable source diagnostics for MoonBit: …”）
+  已替换。
+- **与 `moon.mod` 不一致，属遗留问题**：`moon.mod` 的 description 仍是
+  “Apply machine-applicable fixes safely: refuse overlap, keep order independent, diff before
+  writing. Rendering is delegated to marianoguerra/error-report.”。差异有三处：GitHub 版多
+  “in MoonBit”、把“keep order independent”换成“snapshot guard, transactional writes”、
+  少了 error-report 那句。本轮没有改 `moon.mod`（改包元数据需要重新发布才在 mooncakes 生效，
+  而发布授权不在手，见 15.4），因此两处文案暂时不一致；两种收口方式见 15.5。
+- 本节不产生提交：仓库首页描述不在 git 里。
+
+### 15.2 README 的首次 `moon update` 说明（P4）
+
+- 改动：`README.md` 的 Requirements 增加一条：全新环境首次 `moon check` 可能停在
+  `module was not found in the registry`，先跑一次 `moon update`；并指向本文第 10 节。
+- 提交 `6804c63`（`docs:` 单条，1 文件 +1 行）。推送后 CI run `52662948502`：
+  `status=completed`、`conclusion=success`，四作业 `check (js)`、`check (wasm-gc)`、
+  `check (native)`、`e2e` 均 `completed/success`；原始 JSON `docs/evidence/ci-52662948502.json`。
+- 复现情况：本轮在全新克隆里先跑 `moon check` 得到 exit 0，因为本机 registry 缓存里已有
+  `moonbitlang/x@0.5.7` 与 `marianoguerra/error-report@0.1.2`（日志显示 `Using cached ...`）。
+  第 10 节记录的失败来自当时**空 registry 的全新工具链**（Linux 云主机）；两者不矛盾，
+  本机这次只是没有复现该失败，日志 `docs/evidence/clean-clone-43c0dab.log` 头部写明了这一点。
+
+### 15.3 Fixpoint 循环（P1，选项②）
+
+- 新增 `crates/fix/fixpoint.mbt`：`apply_fixpoint(text, producer, max_rounds)`，反复用当前
+  文本调用调用方给出的 producer，直到它不再返回 fix。三种终止：
+  - `Converged(text, rounds)`：producer 返回空集，或返回的集合应用后一个字节都没变（再问
+    只会重复，视为不动点）；`rounds` 是改变过文本的轮数。
+  - `Refused(text, reason, rounds)`：某轮未通过 range / boundary / overlap 检查，返回该轮
+    输入文本（未被改动）与理由。
+  - `LimitReached(text, rounds)`：轮数用尽而 producer 仍有 fix，返回最后一版文本；调用方
+    自行决定保留、加大上限或判定 producer 不收敛。
+  - `max_rounds` 必填；为 0 时仍问一次 producer，用于区分“无事可做”和“有 fix 但被上限拦住”，
+    因此不收敛的 producer 不会挂住批处理。
+- CLI 未接线，`cmd/errata/main.mbt` 未改；README 功能表该行改为 implemented 并写明
+  “library-only, the CLI is still one pass”。`Per-outcome exit codes` 仍是 not implemented，
+  本轮没有做选项①。
+- 测试 `crates/fix/fixpoint_wbtest.mbt` 7 条：两轮收敛、上限截断、零上限、字节不变的空操作集、
+  首轮拒绝、次轮拒绝（保留被拒那轮的文本）。
+- 本机实测（2026-12-30，Windows，`moon 0.1.20261218`）：`moon check --deny-warn` exit 0；
+  `moon test --deny-warn` default / wasm-gc / js 各 `Total tests: 73, passed: 73, failed: 0.`；
+  `bash tools/e2e.sh` `48 passed, 0 failed, 0 skipped (48 assertions)`；`moon run
+  examples/autofix_demo` 输出 `applied: let y = y + 1` 与 `refused: fixes 0 and 1 overlap`，
+  exit 0。
+- 文档同步：`README.md`（功能表 + 库用法一段）、`CHANGELOG.md`（Unreleased `### Added`，
+  测试数 66 -> 73）、`docs/TEST-MATRIX.md`（`apply_fixpoint` 7 处引用，总数 73）、
+  `docs/DEVLOG.md`（2026-12-30 一节）。申报书未改。
+- 提交 `43c0dab`（`feat:` 一条，7 文件）。`crates/fix/pkg.generated.mbti` 由当前工具链重新
+  生成，除新增 `apply_fixpoint` / `FixpointOutcome` 外，文件头注释同时被工具链改写为
+  “Generated file, DON'T EDIT IT”；另外 3 个包的同类头注释改动已回退，未混入本提交。
+- 推送后 CI run `52663842852`：`status=completed`、`conclusion=success`，四作业
+  `check (wasm-gc)`、`check (native)`、`check (js)`、`e2e` 均 `completed/success`；原始 JSON
+  `docs/evidence/ci-52663842852.json`。
+
+### 15.4 包发布（P3，未执行）
+
+- `moon whoami` 返回 `Logged in as qqq66668`；`~/.moon/credentials.json` 只有该账号的 token。
+  `cp15695540483` 的 mooncakes 发布授权未取得，故**不发布**。
+- 即使有授权，本轮也不宜按“0.5.6 只同步 README/CHANGELOG/demo/9 个 vignette 夹具”的说法
+  发布：第 15.3 节改了 `crates/fix`（新增公共 API），`crates/` 与 `cmd/` 已不再是“无源码差异”，
+  把它写成 0.5.6 补丁版会与语义化版本和事实都不符；要发也应是带 `feat` 条目的新版本。
+- 因此 `moon.mod` 保持 `version = "0.5.5"`，本文第 3 节“0.5.6 不发布”的表述保持有效，
+  README Install 仍是 `@0.5.5`；没有 `--dry-run`、`publish`、`moon add` 实拉记录，不写“已发布”。
+
+### 15.5 报名回执与群截图（P3，仍待补）
+
+- `docs/submission/` 只有 `README.md`（1503 字节），没有任何 png/jpg/pdf；本轮未取得参赛者
+  本人提供的打码图。第 9 节与第 12 节第 1 行的“待补”保持不变，issue #2 仍 OPEN；不伪造回执。
+
+### 15.6 全新目录复现（第 7 项）
+
+- `git clone https://github.com/cp15695540483/errata.git` 到 `E:\errata-verify-2026-12-30\repo`：
+  exit 0，2.9s，HEAD `43c0dab`，`git status` 为空。
+- 按 README 顺序实跑（完整命令、输出、退出码见 `docs/evidence/clean-clone-43c0dab.log`）：
+  `moon check --deny-warn`（更新前）exit 0（缓存命中，见 15.2）；`moon update` exit 0；
+  `moon check --deny-warn` exit 0；`moon build --target wasm-gc` exit 0；
+  `moon test --deny-warn`、`--target wasm-gc`、`--target js` 各 73/73 exit 0；
+  `moon fmt --check` exit 0；`bash tools/e2e.sh` 48/48 exit 0；
+  `moon run examples/autofix_demo` 两行输出 exit 0。
+- 三个 vignette 场景同日志：场景 1 预览 `1 applied`、`--write` 打 `fixed`、再跑
+  `refused ... changed since this fix set was produced`；场景 2 预览 diff、`--write` 打
+  `fixed examples/demo.mbt`、再跑 `unchanged`，`snapshot` 打印哈希，带第五列的清单预览与
+  `--write` 都是 `refused ...`；场景 3 预览/写入 `2 applied`，用目录占位的回滚得到
+  `0 applied, 0 refused, 1 failed (rolled back 1 file(s))`。全部 exit 0，跑完
+  `git checkout -- examples` 后 `git status` 为空（本机这次没有出现生成接口文件的残留差异）。
+
+### 15.7 第 10 节一处表述的更正
+
+第 10 节原句写“README 的 Requirements 已写明……以及首次安装后先 `moon update`”。当时
+README 实际并未写这一句（本轮补上，见 15.2）。原句保留不改，以本节为准。
