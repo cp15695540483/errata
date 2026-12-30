@@ -42,6 +42,7 @@ safely. errata does that, and reuses error-report for everything else.
 ## Requirements
 
 - MoonBit toolchain `0.1.20261104` or newer; that is the version this project is developed and tested against.
+- A fresh environment's first `moon check` can stop at `module was not found in the registry`: the local registry cache is empty, and `moon update` populates it. Run `moon update` once before the first `moon check`; `docs/EVIDENCE.md` section 10 records that failure and the fix.
 - `wasm-gc`, `js` and `native` are built and tested on every CI run. `native` needs a C toolchain: gcc or clang on Linux, MSVC Build Tools with the Windows SDK on Windows. Without one, `moon build --target native` stops at `Failed to set C compiler`; `wasm-gc` and `js` still build and test.
 - `bash` is needed on every platform for `tools/e2e.sh`: the system bash on Linux and macOS, Git Bash (`bash.exe` from Git for Windows) on Windows. `cmd.exe` and PowerShell cannot run the script.
 - Manifests address files by byte offset, so files under `examples/` are marked `-text` in `.gitattributes`. A checkout that rewrites LF to CRLF shifts every offset after the first newline: with CRLF the batch migration fixture turns `old` at byte 24 into `newd`. Keep that attribute, or run with `core.autocrlf=false`.
