@@ -643,3 +643,37 @@ README 实际并未写这一句（本轮补上，见 15.2）。原句保留不�
 - 实拉验证：`%TEMP%\errata-consumer-0601\consumer` 中 `moon add cp15695540483/errata@0.6.0`，`moon check --deny-warn` exit 0，`.mooncakes` 内 `crates/fix/pkg.generated.mbti` 含 `pub fn apply_fixpoint(...)`，即该 API 真在 0.6.0 包里、不只存在于 main。`moon new` 报的符号链接警告是本机 Windows 账号无 Developer Mode 所致，与包无关。
 - 第 3 节标题的“0.5.3 / 0.5.4 / 0.5.5”与其中“0.5.6 不发布”按原文保留：0.5.6 确实没发，本次发的是 0.6.0；口径以本节为准。
 - 本节只记录这次发布，不补写任何历史提交或截图。
+
+## 17. 2026-12-31 验收前收口（0.6.0 口径、CI fmt、tag）
+
+- 申报书数字口径：申报书写的是 55 条有效提交 / 65 测试 / 41 烟测 / CI run
+  `48043615952` / `@0.5.3`，这组数字对应 v0.5.3 基线（第 1、5 节已有
+  0.5.3→0.5.5 的对照）；申报书未修改。当前 main 为 0.6.0：91 条提交（本节
+  所在提交之后为 92）、73 条白盒测试、48 条 e2e 断言、CI run `52952225067`。
+  第 3 节里 0.5.5 之前的 66/67 条是历史快照，口径以第 16 节与本节为准。
+- README：Requirements 里 2026-12-20/2026-12-22 的计数标明为 0.6.0 之前的
+  基线；新增 2026-12-31 在 `e4497ce`（与发布提交 `350a581` 的 `crates/`、
+  `cmd/`、`examples/` 相同）重测的一条：default/wasm-gc/js 各 73/73、
+  `moon fmt --check` exit 0、`bash tools/e2e.sh` 48/48、demo exit 0，
+  日志 `docs/evidence/clean-clone-e4497ce.log`。
+- CI：`.github/workflows/ci.yml` 的 check 作业在 `moon check` 前增加
+  `moon fmt --check`；提交 `5de5d21` 的 run `52952225067` 四作业
+  `check (wasm-gc)`、`check (js)`、`check (native)`、`e2e` 均
+  completed/success。该 run 日志里的工具链为 moon `0.1.20261218`、
+  moonc `1.0.0-rc3+59b6157b9`、moonrun `0.1.20261218`，fmt 步骤已执行。
+- tag：annotated tag `v0.6.0` 指向 0.6.0 发布提交 `350a581`，已推送到
+  origin；未移动 v0.5.3–v0.5.5。mooncakes 0.6.0（2026-12-30T14:19:56+08:00
+  发布，checksum `59e256b67112fa435da17953f0c243d376cfa1b52c25a928baa19bfec82e6029`，
+  见 `docs/evidence/mooncakes-module-0.6.0.json`）与仓库版本号一致。
+- 最终 HEAD 干净克隆复跑（`5de5d21`，2026-12-31）：`moon update`、
+  `moon check --target wasm-gc --deny-warn`、`moon build --target wasm-gc`、
+  `moon test --deny-warn`、`moon test --target wasm-gc --deny-warn`、
+  `moon test --target js --deny-warn`、`moon fmt --check`、
+  `bash tools/e2e.sh`、`moon run examples/autofix_demo` 全部 exit 0，三目标各
+  73/73，e2e 48/48，运行后 `git status --short` 为空；日志
+  `docs/evidence/clean-clone-5de5d21.log`。本机 native 仍缺 MSVC，由 CI 的
+  `check (native)` 覆盖。
+- 报名材料：`docs/submission/` 仍待参赛者本人补齐回执与群截图；该目录记录
+  的是赛事报名环节材料，不是验收指南第 1–9 条验收项，按指南「审核通过的
+  选手验收前不需要再提交任何表格」，不影响验收结论，不伪造任何回执。
+- 本轮之后不再改 `crates/`、`cmd/`、`examples/` 与 `moon.mod`。
