@@ -18,6 +18,7 @@ jobs:
       - name: Set up MoonBit
         uses: ./.github/actions/moonbit
       - run: moon version --all
+      - run: moon fmt --check
       - run: moon check --target ${{ matrix.target }} --deny-warn
       - run: moon build --target ${{ matrix.target }}
       - run: moon test --target ${{ matrix.target }} --deny-warn

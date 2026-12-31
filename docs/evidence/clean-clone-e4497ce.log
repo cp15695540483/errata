@@ -1,0 +1,77 @@
+# clean clone replay: commit e4497ce, 2026-12-31 (+0800)
+clone HEAD: e4497ce3df94fb743a39ee0fba8476c5f6a3f6bd
+moon version --all:
+moon 0.1.20261218 (6ec65ea 2026-12-18) ~\.moon\bin\moon.exe
+moonc v1.0.0-rc3+59b6157b9 (2026-12-22) ~\.moon\bin\moonc.exe
+moonrun 0.1.20261218 (6ec65ea 2026-12-18) ~\.moon\bin\moonrun.exe
+
+$ moon update
+Registry index updated successfully
+Symbols updated successfully
+exit=0
+
+$ moon check --target wasm-gc --deny-warn
+Using cached marianoguerra/error-report@0.1.2
+Using cached moonbitlang/x@0.5.7
+Finished. moon: ran 14 tasks, now up to date
+exit=0
+
+$ moon build --target wasm-gc
+Finished. moon: ran 10 tasks, now up to date
+Artifacts:
+  cp15695540483/errata/cmd/errata             wasm-gc  D:\Temp\errata-clean-e4497ce\_build\wasm-gc\debug\build\cmd\errata\errata.wasm
+  cp15695540483/errata/examples/autofix_demo  wasm-gc  D:\Temp\errata-clean-e4497ce\_build\wasm-gc\debug\build\examples\autofix_demo\autofix_demo.wasm
+exit=0
+
+$ moon test --deny-warn
+Total tests: 73, passed: 73, failed: 0.
+exit=0
+
+$ moon test --target wasm-gc --deny-warn
+Total tests: 73, passed: 73, failed: 0.
+exit=0
+
+$ moon test --target js --deny-warn
+Total tests: 73, passed: 73, failed: 0.
+exit=0
+
+$ moon fmt --check
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\moon.mod', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\cmd\errata\main.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\cmd\errata\moon.pkg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\addressed_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\addressed.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\apply.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\apply_stale.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\apply_stale_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\apply_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\describe.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\diff.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\extras_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\fixpoint.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\fixpoint_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\manifest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\set_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\transaction_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\transaction.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\set.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\moonc\adapter.mbt', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\fix\moon.pkg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\moonc\moon.pkg', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'D:\Temp\errata-clean-e4497ce\_build\wasm-gc\release\format\crates\moonc\adapter_wbtest.mbt', LF will be replaced by CRLF the next time Git touches it
+Finished. moon: ran 25 tasks, now up to date
+exit=0
+
+$ moon run examples/autofix_demo
+applied: let y = y + 1
+refused: fixes 0 and 1 overlap
+exit=0
+
+$ bash tools/e2e.sh
+e2e: MINGW64_NT-10.0-26200 uid=197611 elevated=0
+
+48 passed, 0 failed, 0 skipped (48 assertions)
+exit=0
+
+$ git status --short  (after e2e; empty means clean)
+exit=0
